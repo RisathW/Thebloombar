@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Thank you · The Bloom Bar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#9B2C4B;--ink:#FBF6F0;--soft:#F6D9DF;--line:rgba(251,246,240,.28);--sun:#E8A922}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.65 Jost,system-ui,sans-serif;padding:40px max(6vw,20px)}
+main{max-width:560px;text-align:center}
+.label{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--soft);font-weight:500}
+.sun{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sun);margin-right:12px;vertical-align:middle}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;letter-spacing:-.01em;font-size:clamp(40px,6vw,64px);margin:18px 0 0;text-wrap:balance}
+p{margin:18px 0 0;color:var(--soft)}
+.id{display:inline-block;margin-top:28px;padding:12px 24px;border:1px solid var(--line);border-radius:999px;font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;color:var(--ink);letter-spacing:.02em}
+.status{font-size:15px;min-height:1.65em}
+.cta{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:center;align-items:center;margin-top:36px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 28px;border-radius:999px;border:1px solid #FBF6F0;background:#FBF6F0;color:#9B2C4B;font-weight:500;font-size:16px;text-decoration:none}
+.link{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;padding:10px 0}
+.note{font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <p class="label"><span class="sun" aria-hidden="true"></span>Thank you</p>
+  <h1>Your flowers are in good hands</h1>
+  <p>Ramudi will start on your bouquet soon, and we'll be in touch to confirm every detail.</p>
+  <div class="id" id="oid" hidden></div>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <div class="cta">
+    <a class="btn" id="wa" href="https://wa.me/94705172767" target="_blank" rel="noopener">Send your order on WhatsApp</a>
+    <a class="link" href="/">Back to The Bloom Bar</a>
+  </div>
+  <p class="note">Sending it on WhatsApp helps us confirm your order faster.</p>
+</main>
+<script>
+{
+  const WHATSAPP = '94705172767';
+  const q = new URLSearchParams(location.search);
+  const id = q.get('order') || q.get('order_id') || '';
+  const valid = /^BB-\d{6}-[A-Z0-9]{8}$/.test(id);
+  const status = document.getElementById('status');
+  let msg = '';
+  try { msg = sessionStorage.getItem('bloombar-last-msg') || ''; } catch (e) {}
+
+  if (valid) {
+    const box = document.getElementById('oid'); box.hidden = false; box.textContent = 'Order ' + id;
+    const text = `Ayubowan, The Bloom Bar! I've just paid by card. My order number is ${id}.` + (msg ? '\n\n' + msg : '');
+    document.getElementById('wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(text);
+    // The basket is done with once PayHere sends the customer back here.
+    try { localStorage.removeItem('bloombar-cart'); } catch (e) {}
+
+    const say = s => { status.textContent = s; };
+    let tries = 0;
+    const check = async () => {
+      tries++;
+      try {
+        const r = await fetch('/api/order-status?id=' + encodeURIComponent(id), { cache: 'no-store' });
+        const d = r.ok ? await r.json() : {};
+        if (d.status === 'paid') return say('Your payment has come through. Thank you.');
+        if (['failed', 'cancelled', 'chargedback', 'amount_mismatch'].includes(d.status)) return say('We couldn’t confirm your payment. Please message us on WhatsApp and we’ll sort it out together.');
+      } catch (e) {}
+      if (tries < 10) { say('Confirming your payment…'); setTimeout(check, 3000); }
+      else say('Your payment is still being confirmed. We’ll let you know as soon as it comes through.');
+    };
+    check();
+  } else {
+    status.textContent = 'If you’ve just paid, please message us on WhatsApp so we can find your order.';
+  }
+}
+</script>
+</body>
+</html>
