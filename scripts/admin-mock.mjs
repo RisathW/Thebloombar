@@ -13,9 +13,12 @@ export const MOCK_MODULES = {
   'firebase-firestore.js': `
     export const getFirestore = () => ({});
     export const collection = () => ({}); export const orderBy = () => ({}); export const limit = () => ({});
-    export const query = () => ({}); export const doc = (db, c, id) => ({ id });
+    export const query = () => ({}); export const doc = (db, c, id) => ({ c, id });
     let listener = null;
     const load = async () => { const list = await (await fetch('/__mock/orders')).json(); listener && listener({ docs: list.map(o => ({ data: () => o })) }); };
-    export const onSnapshot = (q, ok) => { listener = ok; load(); const t = setInterval(load, 3000); return () => { clearInterval(t); listener = null; }; };
+    export const setDoc = async (ref, d) => { const r = await fetch('/__mock/menu', { method: 'POST', body: JSON.stringify(d) }); if (!r.ok) throw Object.assign(new Error('rejected'), { code: 'permission-denied' }); await menu(); };
+    let menuOk = null; const menu = async () => { const d = await (await fetch('/__mock/menu')).json(); menuOk && menuOk({ exists: () => !!d, data: () => d }); };
+    export const onSnapshot = (q, ok) => { if (q.c === 'menu') { menuOk = ok; menu(); const t = setInterval(menu, 3000); return () => { clearInterval(t); menuOk = null; }; }
+      listener = ok; load(); const t = setInterval(load, 3000); return () => { clearInterval(t); listener = null; }; };
     export const updateDoc = async (ref, fields) => { await fetch('/__mock/orders/' + ref.id, { method: 'POST', body: JSON.stringify(fields) }); load(); };`
 };

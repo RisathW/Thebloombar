@@ -2,7 +2,7 @@
 // Firebase service account (FIREBASE_SERVICE_ACCOUNT). Only Web Crypto and fetch are used, so it
 // runs on Cloudflare Pages and Node alike. For tests and the local server: an in-memory store.
 //
-// Store interface: get(id) -> order | null, create(order), update(id, fields)
+// Store interface: get(id) -> order | null, create(order), update(id, fields), getMenu() -> saved menu | null
 
 // e.g. BB-261212-7KQ2M9XA (date in Colombo time + 8 random characters)
 const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -83,6 +83,7 @@ export function firestoreStore(env, fetchFn = (...a) => fetch(...a)) {
   };
   const doc = id => base + encodeURIComponent(id);
   return {
+    async getMenu() { const d = await call(base.replace(/orders\/$/, 'menu/current')); return d && d.fields ? fromFields(d.fields) : null; },
     async get(id) { const d = await call(doc(id)); return d && d.fields ? fromFields(d.fields) : null; },
     // Fails if the order already exists, so an order is never overwritten.
     async create(order) { await call(doc(order.id) + '?currentDocument.exists=false', { method: 'PATCH', body: JSON.stringify({ fields: toFields(order) }) }); },
@@ -95,8 +96,10 @@ export function firestoreStore(env, fetchFn = (...a) => fetch(...a)) {
 }
 
 export function memoryStore() {
-  const m = new Map();
+  const m = new Map(); let menu = null;
   return {
+    async getMenu() { return menu && JSON.parse(menu); },
+    async setMenu(d) { menu = JSON.stringify(d); },
     async get(id) { return m.has(id) ? JSON.parse(m.get(id)) : null; },
     async create(order) { if (m.has(order.id)) throw new Error('Order exists'); m.set(order.id, JSON.stringify(order)); },
     async update(id, fields) { const o = JSON.parse(m.get(id)); m.set(id, JSON.stringify({ ...o, ...fields })); },

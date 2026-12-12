@@ -45,6 +45,7 @@ export function attention(orders, now) {
     if (o.date < today) { add(1, o, 'The delivery day has passed.'); continue; }
     const slot = SLOTS[slotIndex(o)];
     if (o.date === today && slot && hour >= slot[3]) { add(1, o, `The ${slot[1].toLowerCase()} delivery time has passed.`); continue; }
+    if (s === 'new' && o.shown !== undefined) { add(2, o, `The price changed while they were ordering. They saw LKR ${Number(o.shown).toLocaleString('en-US')} and it is now LKR ${Number(o.total).toLocaleString('en-US')}.`); continue; }
     if (s === 'new' && o.date <= addDays(today, 1)) { add(2, o, `Due ${o.date === today ? 'today' : 'tomorrow'} and not confirmed yet.`); continue; }
     if (!collecting(o) && !o.addr) { add(3, o, 'No delivery address.'); continue; }
     if (!o.phone && !o.email) add(3, o, 'No phone number or email.');
@@ -56,8 +57,11 @@ export function attention(orders, now) {
 export const isMix = name => String(name).startsWith('Your bouquet: ');
 export function toMake(orders) {
   const m = new Map();
-  for (const o of orders) for (const l of o.lines || []) m.set(l.name, (m.get(l.name) || 0) + (Number(l.q) || 0));
-  return [...m].map(([name, q]) => ({ name, q })).sort((a, b) => b.q - a.q || a.name.localeCompare(b.name));
+  for (const o of orders) for (const l of o.lines || []) {
+    const x = m.get(l.name) || { name: l.name, q: 0, ...(l.id && { id: l.id }) };
+    x.q += Number(l.q) || 0; m.set(l.name, x);
+  }
+  return [...m.values()].sort((a, b) => b.q - a.q || a.name.localeCompare(b.name));
 }
 
 /* ---------- search ---------- */

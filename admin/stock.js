@@ -1,5 +1,5 @@
 // The flower order for the supplier, worked out from the bouquet recipes.
-// Recipes come from index.html (npm run build copies them into menu.generated.js).
+// PRODUCTS starts as the menu in index.html; the dashboard swaps in the saved menu (see menu.js).
 // No page or Firebase code in here, so tests/stock.test.mjs can check it.
 import { FLOWERS, PRODUCTS } from './menu.generated.js';
 import { payable, stageOf, isMix } from './orders.js';
@@ -52,7 +52,9 @@ export const LAUNCH = Object.fromEntries(Object.entries(MAKING).map(([id, m]) =>
 export const SECTIONS = [['Roses', k => k.startsWith('rose-')], ['Other flowers', k => !k.startsWith('rose-') && !FLOWERS[k][4]], ['Fillers and greenery', k => !!FLOWERS[k][4]]];
 
 export const amount = (k, n) => `${n} ${FLOWERS[k][n === 1 ? 0 : 1]}`;
-export const recipeText = name => { const p = PRODUCTS.find(x => x.name === name); return p ? Object.entries(p.r).map(([k, n]) => amount(k, n)).join(', ') : ''; };
+// Orders keep the bouquet's id, so a renamed bouquet is still found. Older orders only have the name.
+const find = l => PRODUCTS.find(p => p.id === l.id) || PRODUCTS.find(p => p.name === l.name);
+export const recipeText = l => { const p = find(l); return p ? Object.entries(p.r).map(([k, n]) => amount(k, n)).join(', ') : ''; };
 
 // What is already ordered for these days and still has to be made.
 // Custom bouquets are counted flower by flower, from names like "5 red roses".
@@ -62,7 +64,7 @@ export function booked(orders, from, to) {
   for (const o of orders) {
     if (!payable(o) || !['new', 'confirmed'].includes(stageOf(o)) || !(o.date >= from && o.date <= to)) continue;
     for (const l of o.lines || []) {
-      const q = Number(l.q) || 0, p = PRODUCTS.find(x => x.name === l.name);
+      const q = Number(l.q) || 0, p = find(l);
       if (p) { add(products, p.id, q); continue; }
       if (!isMix(l.name)) { add(unknown, l.name, q); continue; }
       custom += q;

@@ -138,6 +138,7 @@ nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,
 .card{display:flex;flex-direction:column}
 .card .art{background:var(--archl);border-radius:999px 999px 16px 16px;aspect-ratio:4/5;display:grid;place-items:end center;overflow:hidden}
 .card .art svg{width:84%;height:auto;margin-bottom:6%}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
 .card h3{margin-top:20px;font-size:25px}
 .card p{color:var(--soft);font-size:15px;margin-top:6px;flex:1}
 .card p.d{flex:none;color:var(--ink);font-family:"Cormorant Garamond",serif;font-style:italic;font-size:20px;line-height:1.25}
@@ -225,7 +226,7 @@ body.open .drawer{transform:none}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:22px 28px;border-bottom:1px solid var(--line)}
 .db{overflow-y:auto;padding:8px 28px 28px;flex:1}
 .item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
-.item svg{width:60px;height:72px;background:var(--archl);border-radius:30px 30px 8px 8px}
+.item svg,.item img{width:60px;height:72px;object-fit:cover;background:var(--archl);border-radius:30px 30px 8px 8px}
 .item .n{font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1.15}
 .item .s{font-size:13px;color:var(--soft)}
 .qty{display:flex;align-items:center;gap:6px}
@@ -583,7 +584,9 @@ const GROUPS = [ // [id, name, description]
   ['proud', 'Proud moments', 'Graduations, welcomes, promotions and openings, celebrated the way they deserve.'],
   ['rare', 'Rare blooms', 'Orchids, anthuriums and tulips for someone who loves something different.']
 ];
-// Ramudi's menu. Prices are still draft estimates: confirm with Ramudi before going live.
+const PHOTOS = {}; // filled in by "npm run build" from the files in assets/bouquets
+// Ramudi's menu, as it was when the site was built. Once the menu is saved in the dashboard (Menu),
+// the shop and the server use that one, and this list is only the backup if it cannot be loaded.
 // r: the recipe (FLOWERS id: how many). It draws the bouquet, tells customers what is inside,
 // and works out the supplier order in the dashboard, so change a recipe only here.
 // from:true shows "from" before the price (the price charged is the starting size).
@@ -731,6 +734,9 @@ const recipeArt = p => {
   return {n:m.length, c:[m[0][0]], mix:m, g:!!p.r.gyp, eu:!!p.r.euc, fern:!!(p.r.fern || p.r.monstera)};
 };
 PRODUCTS.forEach(p => { p.f = recipeArt(p); });
+// A photo if there is one in assets/bouquets, otherwise the drawing.
+const photo = (id, name) => PHOTOS[id] ? `<img src="/assets/bouquets/${PHOTOS[id]}" alt="${esc(name)}" width="800" height="1000" loading="lazy" decoding="async">` : '';
+const picture = p => photo(p.id, p.name) || bouquet({...p.f, w:p.w});
 const insideTxt = p => { if (p.inside) return p.inside;
   const a = Object.entries(p.r).filter(([k]) => !FLOWERS[k][4]).map(([k, n]) => `${n} ${FLOWERS[k][n === 1 ? 0 : 1]}`).concat(Object.keys(p.r).filter(k => FLOWERS[k][4]).map(k => FLOWERS[k][4]));
   return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0]; };
@@ -791,7 +797,7 @@ let feel = 'all';
 $('#feel').innerHTML = FEELINGS.map(([k, l]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === feel}">${l}</button>`).join('');
 const renderShop = () => {
   const list = PRODUCTS.filter(p => feel === 'all' || p.feel.includes(feel));
-  const card = p => `<article class="card"><div class="art">${bouquet({...p.f, w:p.w})}</div><h3>${esc(p.name)}</h3><p class="d">${esc(p.d)}</p><p class="in">${esc(insideTxt(p))}.${p.note || p.notice ? ` <span class="nb">${esc([p.note, p.notice && noticeTxt(p.notice)].filter(Boolean).join(' '))}</span>` : ''}</p><div class="row"><span class="price">${p.from ? 'from ' : ''}${lkr(p.price)}</span><button class="link" type="button" data-add="${p.id}">Add to order</button></div></article>`;
+  const card = p => `<article class="card"><div class="art">${picture(p)}</div><h3>${esc(p.name)}</h3><p class="d">${esc(p.d)}</p><p class="in">${esc(insideTxt(p))}.${p.note || p.notice ? ` <span class="nb">${esc([p.note, p.notice && noticeTxt(p.notice)].filter(Boolean).join(' '))}</span>` : ''}</p><div class="row"><span class="price">${p.from ? 'from ' : ''}${lkr(p.price)}</span><button class="link" type="button" data-add="${p.id}">Add to order</button></div></article>`;
   $('#grid').innerHTML = feel === 'all' ? GROUPS.map(([id, name, d]) => `<div class="gh"><h3>${esc(name)}</h3><p>${esc(d)}</p></div>${list.filter(p => p.group === id).map(card).join('')}`).join('') : list.map(card).join('') || `<p class="empty-feel">Nothing here yet. Try another feeling.</p>`;
 };
 const setFeel = f => { feel = f; document.querySelectorAll('#feel .chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === f)); renderShop(); };
@@ -876,12 +882,27 @@ function renderCart() {
   syncNotice();
   const t = totals();
   $('#cnt').textContent = t.n; $('#fabN').textContent = t.n; $('#fabT').textContent = lkr(t.all); $('#fab').style.visibility = t.n ? 'visible' : 'hidden';
-  $('#items').innerHTML = cart.length ? cart.map((c, i) => `<div class="item">${bouquet(c.f)}<div><div class="n">${esc(c.name)}</div><div class="s">${lkr(c.price)}</div></div><div class="qty"><button type="button" data-q="${i}" data-d="-1" aria-label="One fewer">−</button><span>${c.q}</span><button type="button" data-q="${i}" data-d="1" aria-label="One more">+</button></div></div>`).join('') : `<div class="empty">Your order is waiting for its first flowers.<br><a href="#bouquets" data-close>Choose a bouquet</a></div>`;
+  $('#items').innerHTML = cart.length ? cart.map((c, i) => `<div class="item">${photo(c.key, '') || bouquet(c.f)}<div><div class="n">${esc(c.name)}</div><div class="s">${lkr(c.price)}</div></div><div class="qty"><button type="button" data-q="${i}" data-d="-1" aria-label="One fewer">−</button><span>${c.q}</span><button type="button" data-q="${i}" data-d="1" aria-label="One more">+</button></div></div>`).join('') : `<div class="empty">Your order is waiting for its first flowers.<br><a href="#bouquets" data-close>Choose a bouquet</a></div>`;
   $('#orderForm').hidden = !cart.length;
   $('#sum').innerHTML = `<div><span>Flowers</span><span>${lkr(t.sub)}</span></div><div><span>Delivery</span><span>${lkr(t.fee)}</span></div><div class="big"><span>Total</span><span>${lkr(t.all)}</span></div>`;
   const a = $('#oActs a'); if (a) a.href = waLink(oMsg());
 }
-const setOpen = o => { document.body.classList.toggle('open', o); $('#drawer').setAttribute('aria-hidden', !o); if (o) $('#closeCart').focus(); };
+/* ===== the menu saved in the dashboard ===== */
+let menuNow = '', menuAt = 0;
+const loadMenu = async () => { menuAt = Date.now();
+  let list; try { const r = await fetch('/api/menu'); list = r.ok && (await r.json()).products; } catch (e) {}
+  if (!Array.isArray(list) || JSON.stringify(list) === menuNow) return; // not saved yet, or nothing new
+  menuNow = JSON.stringify(list);
+  PRODUCTS.splice(0, PRODUCTS.length, ...list); PRODUCTS.forEach(p => { p.f = recipeArt(p); });
+  const gone = cart.filter(c => !c.key.startsWith('b-') && !PRODUCTS.some(p => p.id === c.key));
+  cart = cart.filter(c => !gone.includes(c));
+  cart.forEach(c => { const p = PRODUCTS.find(x => x.id === c.key); if (p) Object.assign(c, {name:p.name, price:p.price, f:{...p.f, w:p.w}}); });
+  save(); renderShop(); renderCart();
+  if (gone.length) toast('No longer available: ' + gone.map(c => c.name).join(', ')); };
+const freshMenu = () => { if (Date.now() - menuAt > 60000) loadMenu(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) freshMenu(); });
+loadMenu();
+const setOpen = o => { if (o) freshMenu(); document.body.classList.toggle('open', o); $('#drawer').setAttribute('aria-hidden', !o); if (o) $('#closeCart').focus(); };
 $('#items').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { const c = cart[+b.dataset.q]; c.q += +b.dataset.d; if (c.q < 1) cart.splice(+b.dataset.q, 1); save(); renderCart(); } if (e.target.closest('[data-close]')) setOpen(false); });
 $('#drawer').addEventListener('change', renderCart);
 actions($('#oActs'), oMsg, 'Send order on WhatsApp', $('#oMsg'));
@@ -902,7 +923,7 @@ const cartSpec = () => cart.map(c => { const p = PRODUCTS.find(x => x.id === c.k
   return {kind:'mix', stems, touches:TOUCHES.filter(t => c.f[t[0]]).map(t => t[0]), wrap:c.f.w, q:c.q}; });
 const orderBody = () => { const v = id => $(id).value.trim(); return JSON.stringify({
   items:cartSpec(), area:+$('#oArea').value, date:v('#oDate'), time:v('#oTime'), from:v('#oName'), to:v('#oTo'),
-  phone:v('#oPhone'), email:v('#oEmail'), addr:v('#oAddr'), card:v('#oCard'), pay:PAYKEY[v('#oPay')]}); };
+  phone:v('#oPhone'), email:v('#oEmail'), addr:v('#oAddr'), card:v('#oCard'), pay:PAYKEY[v('#oPay')], shown:totals().all}); };
 // Cash and bank orders still go out on WhatsApp; a copy is also saved for the shop's order list.
 let lastSaved = '';
 oActs.addEventListener('click', e => { if (!e.target.closest('a') || $('#oPay').value === CARD || !cart.length) return;
@@ -919,6 +940,7 @@ cardBtn.addEventListener('click', async () => {
   try {
     const r = await fetch('/api/order', {method:'POST', headers:{'content-type':'application/json'}, body:orderBody()});
     const d = await r.json().catch(() => ({}));
+    if (d.changed) await loadMenu();
     if (!r.ok || !d.checkout) throw new Error(d.error || 'Card payment isn’t available right now. Please choose another way to pay.');
     try { sessionStorage.setItem('bloombar-last-msg', oMsg()); } catch (e) {}
     const f = document.createElement('form'); f.method = 'post'; f.action = d.checkout.url; f.hidden = true;
@@ -970,7 +992,7 @@ chips('#qWho', WHO, 'who'); chips('#qSay', FEELINGS.filter(f => f[0] !== 'all'),
 const quiz = () => { const w = WHO.find(x => x[0] === Q.who)[2], b = BUD.find(x => x[0] === Q.bud);
   const ranked = PRODUCTS.map(p => ({p, sc:(p.feel.includes(Q.say) ? 4 : 0) + p.feel.filter(f => w.includes(f)).length + (p.price >= b[2] && p.price < b[3] ? 3 : 0)})).sort((x, y) => y.sc - x.sc || x.p.price - y.p.price);
   const top = ranked[0].p, alt = ranked[1].p;
-  $('#qRes').innerHTML = `<p class="label" style="color:#9B2C4B">We'd choose</p><div class="art">${bouquet({...top.f, w:top.w})}</div><h3>${esc(top.name)}</h3><p>${esc(top.d)}</p><span class="price">${top.from ? 'from ' : ''}${lkr(top.price)}</span><button class="btn" type="button" data-qadd="${top.id}">Add to your order</button><p class="also">Also lovely: <button class="link" type="button" data-qadd="${alt.id}" style="color:#9B2C4B">${esc(alt.name)}</button></p>`; };
+  $('#qRes').innerHTML = `<p class="label" style="color:#9B2C4B">We'd choose</p><div class="art">${picture(top)}</div><h3>${esc(top.name)}</h3><p>${esc(top.d)}</p><span class="price">${top.from ? 'from ' : ''}${lkr(top.price)}</span><button class="btn" type="button" data-qadd="${top.id}">Add to your order</button>${alt ? `<p class="also">Also lovely: <button class="link" type="button" data-qadd="${alt.id}" style="color:#9B2C4B">${esc(alt.name)}</button></p>` : ''}`; };
 $('#qRes').addEventListener('click', e => { const b = e.target.closest('[data-qadd]'); if (!b) return; const p = PRODUCTS.find(x => x.id === b.dataset.qadd); addItem({key:p.id, name:p.name, price:p.price, f:{...p.f, w:p.w}}); });
 quiz();
 

@@ -24,6 +24,19 @@ service cloud.firestore {
       allow create, delete: if false;
     }
 
+    // The bouquet menu. rev goes up by one on every save, so two people cannot overwrite each other.
+    match /menu/current {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['products', 'rev', 'updatedAt', 'updatedBy'])
+        && request.resource.data.products is list
+        && request.resource.data.products.size() > 0
+        && request.resource.data.products.size() <= 100
+        && request.resource.data.rev == (resource == null ? 1 : resource.data.rev + 1)
+        && request.resource.data.updatedBy == request.auth.token.email;
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -41,9 +41,9 @@ test('the business details for Google match the contact details on the page', ()
   assert.ok(shop.sameAs[0].includes(contact('instagram')));
 });
 
-test('the built page has the heading, every bouquet with its price, and the questions', () => {
+test('the built page has the heading, every bouquet and the questions', () => {
   const html = read('index.html'), body = prerender(html).split('<script>')[0];
   assert.equal(body.match(/<h1>/g).length, 1);
-  for (const p of parseCatalog(html).products) { assert.ok(body.includes(`<h3>${p.name}</h3>`), p.name); assert.ok(body.includes('LKR ' + p.price.toLocaleString('en-US')), p.name); }
+  for (const p of parseCatalog(html).products) { assert.ok(body.includes(`<h3>${p.name}</h3>`), p.name); }
   assert.ok(body.includes('Where do you deliver?'));
 });

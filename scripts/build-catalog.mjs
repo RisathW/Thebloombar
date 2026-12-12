@@ -5,7 +5,7 @@
 //  2. Copies the public files (pages + assets) into public/, the folder the host serves,
 //     and writes the shop's text into the home page for search engines (scripts/seo.mjs).
 // "node scripts/build-catalog.mjs --check" only checks that the price file is up to date.
-import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, cpSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, cpSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { prerender } from './seo.mjs';
 
@@ -20,7 +20,7 @@ function readBlock(html) {
   const a = html.indexOf(START), b = html.indexOf(END, a);
   if (a < 0 || b < 0) throw new Error('Could not find the price list block in index.html');
   const block = html.slice(a + START.length, b);
-  return new Function(`${block}\nreturn {ROSE, WRAPFEE, AREAS, FLOWERS, GROUPS, PRODUCTS, STEMS, TOUCHES, MAX_STEMS};`)();
+  return new Function(`${block}\nreturn {ROSE, WRAPFEE, AREAS, FEELINGS, FLOWERS, GROUPS, PRODUCTS, STEMS, TOUCHES, MAX_STEMS};`)();
 }
 export function parseCatalog(html) {
   const c = readBlock(html);
@@ -39,11 +39,25 @@ export const catalogSource = html =>
   JSON.stringify(parseCatalog(html), null, 2) + ';\n';
 
 export const menuSource = html => {
-  const { FLOWERS, GROUPS, PRODUCTS } = readBlock(html);
+  const { FLOWERS, GROUPS, FEELINGS, PRODUCTS } = readBlock(html);
   return '// Generated from index.html by scripts/build-catalog.mjs ("npm run build"). Do not edit by hand.\n' +
-    `export const FLOWERS = ${JSON.stringify(FLOWERS, null, 1)};\nexport const GROUPS = ${JSON.stringify(GROUPS, null, 1)};\n` +
-    `export const PRODUCTS = [\n${PRODUCTS.map(p => JSON.stringify({ id: p.id, name: p.name, group: p.group, r: p.r, note: p.note || '', notice: p.notice || 0 })).join(',\n')}\n];\n`;
+    `export const FLOWERS = ${JSON.stringify(FLOWERS, null, 1)};\nexport const GROUPS = ${JSON.stringify(GROUPS, null, 1)};\nexport const FEELINGS = ${JSON.stringify(FEELINGS)};\n` +
+    `export const PRODUCTS = [\n${PRODUCTS.map(p => JSON.stringify(p)).join(',\n')}\n];\n`;
 };
+
+// Photos in assets/bouquets, found by file name: { 'classic-six': ['classic-six.jpg', 84] } (size in KB).
+// "Classic Six.JPG" counts as classic-six too.
+export function photos() {
+  const dir = root + 'assets/bouquets/';
+  return Object.fromEntries((existsSync(dir) ? readdirSync(dir) : []).filter(f => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort().map(f =>
+    [f.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''), [f, Math.ceil(statSync(dir + f).size / 1024)]]));
+}
+// Puts the photo list into the page ("const PHOTOS = {};" in index.html stays empty).
+export function withPhotos(html, list = photos()) {
+  const empty = 'const PHOTOS = {};';
+  if (html.split(empty).length !== 2) throw new Error(`Expected exactly one "${empty}" in index.html`);
+  return html.replace(empty, () => `const PHOTOS = ${JSON.stringify(Object.fromEntries(Object.entries(list).map(([id, [f]]) => [id, encodeURIComponent(f)]))).replace(/</g, '\\u003c')};`);
+}
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const html = readFileSync(root + 'index.html', 'utf8');
@@ -59,7 +73,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     rmSync(root + 'public', { recursive: true, force: true });
     mkdirSync(root + 'public');
     for (const f of PUBLIC_FILES) cpSync(root + f, root + 'public/' + f, { recursive: true });
-    writeFileSync(root + 'public/index.html', prerender(readFileSync(root + 'index.html', 'utf8')));
+    writeFileSync(root + 'public/index.html', withPhotos(prerender(html)));
+    writeFileSync(root + 'public/assets/bouquets/photos.json', JSON.stringify(photos()));
     const c = parseCatalog(readFileSync(root + 'index.html', 'utf8'));
     console.log(`Price list: ${c.products.length} bouquets, ${c.stems.length} stems, ${c.areas.length} areas. Site copied to public/.`);
   }

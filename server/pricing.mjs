@@ -56,7 +56,7 @@ export function priceOrder(cat, body, now = new Date()) {
     if (it.kind === 'product') {
       const p = cat.products.find(x => x.id === it.id);
       if (!p) throw new OrderError('One of the bouquets in your order is no longer available.');
-      return { name: p.name, q, unit: p.price, total: p.price * q };
+      return { id: p.id, name: p.name, q, unit: p.price, total: p.price * q };
     }
     if (it.kind === 'mix') { const m = priceMix(cat, it); return { ...m, q, total: m.unit * q }; }
     throw new OrderError('Your order could not be read.');

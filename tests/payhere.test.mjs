@@ -161,7 +161,7 @@ test('Firestore values round-trip', () => {
 test('Firestore store signs in with the service account and saves, reads and updates orders', async () => {
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const sa = { project_id: 'bloombar-test', client_email: 'site@bloombar-test.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) };
-  const docs = new Map(); let tokenCalls = 0;
+  const docs = new Map(); let tokenCalls = 0, savedMenu = null;
   const fakeFetch = async (url, init = {}) => {
     const reply = (body, status = 200) => new Response(JSON.stringify(body), { status });
     if (url === 'https://oauth2.googleapis.com/token') {
@@ -176,6 +176,7 @@ test('Firestore store signs in with the service account and saves, reads and upd
     }
     assert.equal(init.headers.authorization, 'Bearer ya29.fake');
     const u = new URL(url);
+    if (decodeURIComponent(u.pathname) === '/v1/projects/bloombar-test/databases/(default)/documents/menu/current') return savedMenu ? reply({ fields: toFields(savedMenu) }) : reply({ error: { message: 'not found' } }, 404);
     const prefix = '/v1/projects/bloombar-test/databases/(default)/documents/orders/';
     assert.ok(decodeURIComponent(u.pathname).startsWith(prefix), u.pathname);
     const id = decodeURIComponent(u.pathname).slice(prefix.length);
@@ -196,6 +197,9 @@ test('Firestore store signs in with the service account and saves, reads and upd
   const saved = fromFields(docs.get(d.id));
   assert.equal(saved.stage, 'confirmed'); assert.equal(saved.total, d.total); assert.equal(saved.lines[0].q, 1);
   assert.equal(tokenCalls, 1, 'the Google token is reused, not fetched for every call');
+
+  savedMenu = { products: [{ id: 'a', price: 5 }], rev: 1 };
+  assert.deepEqual(await fctx.store().getMenu(), savedMenu, 'reads the menu saved in the dashboard');
 
   assert.throws(() => firestoreStore({}), /FIREBASE_SERVICE_ACCOUNT/);
   assert.throws(() => firestoreStore({ FIREBASE_SERVICE_ACCOUNT: 'not json' }), /valid JSON/);

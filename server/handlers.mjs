@@ -3,6 +3,7 @@
 import { cfg, webConfig, json } from './config.mjs';
 import { priceOrder, OrderError } from './pricing.mjs';
 import { newOrderId } from './store.mjs';
+import { savedMenu, forShop, forPricing } from '../admin/menu.js';
 import { CHECKOUT_URL, amountStr, checkoutHash, notifySig, sameSig, STATUS } from './payhere.mjs';
 
 const safely = fn => async (req, ctx) => {
@@ -21,9 +22,18 @@ export const createOrder = safely(async (req, { env, store, catalog }) => {
   const c = cfg(env);
   if (body && body.pay === 'card' && (!c.merchantId || !c.secret)) return json({ error: 'Card payments are not set up yet. Please choose another way to pay.' }, 503);
 
+  // The menu saved in the dashboard decides the prices; before the first save, the one in index.html does.
+  const saved = savedMenu(await store().getMenu());
   let o;
-  try { o = priceOrder(catalog, body); }
+  try { o = priceOrder(saved ? { ...catalog, products: forPricing(saved) } : catalog, body); }
   catch (e) { if (e instanceof OrderError) return json({ error: e.message }, 400); throw e; }
+
+  // The total on the customer's screen. A price may have changed since they opened the page.
+  const shown = Number.isFinite(body.shown) ? Math.round(body.shown) : o.total;
+  if (shown !== o.total) {
+    if (o.pay === 'card') return json({ error: 'Our prices have just changed. Please check your order and try again.', changed: true }, 409);
+    o.shown = shown; // cash and bank: the dashboard points this out
+  }
 
   const id = newOrderId();
   await store().create({
@@ -105,6 +115,12 @@ export const orderStatus = safely(async (req, { store }) => {
   const order = await store().get(id);
   if (!order) return json({ error: 'Not found' }, 404);
   return json({ id, status: order.status, total: order.total });
+});
+
+// GET /api/menu : the bouquets on sale now, or null to use the ones already in the page.
+export const menu = safely(async (req, { store }) => {
+  const saved = savedMenu(await store().getMenu());
+  return json({ products: saved && forShop(saved) });
 });
 
 // GET /api/firebase-config : the public Firebase web settings for the admin panel.

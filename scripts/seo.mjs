@@ -1,8 +1,8 @@
 // Writes the main heading, bouquet list and questions into the built home page as plain HTML.
 // The page draws them with JavaScript; search engines and link previews that do not run
 // JavaScript would otherwise see an empty shop. The browser replaces this text as soon as it loads.
+// Prices are left out: they can change in the dashboard without a new build.
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const lkr = n => 'LKR ' + Math.round(n).toLocaleString('en-US');
 
 const between = (html, start, end) => {
   const a = html.indexOf(start), b = html.indexOf(end, a);
@@ -24,6 +24,6 @@ export function prerender(html) {
   let out = fill(html, '<div class="words stack" id="sWords" aria-live="off"></div>',
     `<div class="sl on"><p class="label">${esc(hero.label)}</p><h1>${esc(hero.title)}</h1><p class="lede">${esc(hero.lede)}</p></div>`);
   out = fill(out, '<div class="grid" id="grid"></div>', products.map(p =>
-    `<article class="card"><h3>${esc(p.name)}</h3><p>${esc(p.d)}</p><div class="row"><span class="price">${p.from ? 'from ' : ''}${lkr(p.price)}</span></div></article>`).join(''));
+    `<article class="card"><h3>${esc(p.name)}</h3><p>${esc(p.d)}</p></article>`).join(''));
   return fill(out, '<div id="faq"></div>', faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(''));
 }
