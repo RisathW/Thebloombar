@@ -148,6 +148,30 @@ td small{display:block;color:var(--soft);font-size:14px}
 details summary{cursor:pointer;color:var(--rose);min-height:40px;padding-top:8px;width:max-content}
 details th,details td{padding:7px 10px}
 
+/* flowers */
+.make small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.cols.fl{margin-top:0}
+.fl h3{margin-top:22px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:4px 0;border-bottom:1px solid var(--line)}
+.prow label{flex:1;line-height:1.3}
+.prow small{display:block;color:var(--soft);font-size:14px}
+.prow small[data-booked]{color:var(--rose);font-weight:500}
+.prow input{width:76px;min-height:44px;border:1px solid #D9C8BF;border-radius:10px;background:var(--bg);padding:4px 10px;text-align:right;font-variant-numeric:tabular-nums}
+.buy{margin-top:10px}.buy td,.buy th{padding:10px 0 10px 12px}.buy td:first-child,.buy th:first-child{padding-left:0}
+.buy .grp th{color:var(--rose);padding-top:20px}
+.buy td:first-child small{margin-left:24px}.buy b{font-weight:500}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #CDBDB3;margin-right:10px;vertical-align:-2px;flex:none}
+.letter{margin:0 0 16px;padding:16px 18px;border-radius:14px;background:var(--bg);font:15px/1.5 Jost,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.rtop{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.rules{margin:0;padding-left:20px;columns:2;column-gap:44px;color:var(--soft)}
+#flRecipes h2{margin:32px 0 14px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.recipe h3{font-size:19px}.recipe p{font-size:15px;margin-top:10px}.recipe p b{font-weight:500}
+.recipe ul{list-style:none;margin:8px 0 0;padding:0}
+.recipe li{display:flex;align-items:center;min-height:32px}
+.recipe li b{font-weight:500;min-width:32px;font-variant-numeric:tabular-nums}
+.box{display:none}
+
 /* one order */
 dialog{border:0;padding:0;color:inherit}
 dialog::backdrop{background:rgba(46,42,43,.45)}
@@ -189,7 +213,7 @@ dialog::backdrop{background:rgba(46,42,43,.45)}
   .topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;position:sticky;top:0;z-index:6}
   .topbar .logo{width:128px}
   .topbar button{color:var(--cream);min-height:44px;text-decoration:underline;text-underline-offset:4px;font-size:15px}
-  .nav{position:fixed;inset:auto 0 0;z-index:6;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .nav{position:fixed;inset:auto 0 0;z-index:6;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   .nav a{flex-direction:column;gap:2px;font-size:13px;padding:6px 2px;min-height:52px;position:relative;justify-content:center}
   .nav b{position:absolute;top:2px;left:calc(50% + 6px);min-width:20px;padding:0 5px;font-size:12px}
   main{padding:24px 16px 110px}
@@ -226,5 +250,11 @@ dialog::backdrop{background:rgba(46,42,43,.45)}
   #print h1{font-size:24pt;margin-bottom:4mm}#print h2{margin:7mm 0 2mm}
   #print td,#print th{padding:2.5mm 3mm 2.5mm 0;color:#000;font-size:11pt}
   #print tr{break-inside:avoid}
+  #print .rules{columns:2;padding-left:5mm;color:#000}
+  #print .rgrid{grid-template-columns:1fr 1fr;gap:4mm}
+  #print .recipe{break-inside:avoid;padding:4mm;border:.3mm solid #999;border-radius:2mm}
+  #print .recipe li{min-height:6.5mm}#print .recipe p{font-size:10.5pt;margin-top:2mm}
+  #print h2{break-after:avoid}
+  #print .box{display:block;flex:none;width:4mm;height:4mm;border:.3mm solid #000;margin-right:3mm}
   #print .words{margin-top:7mm}#print .words p{font-size:20pt}
 }

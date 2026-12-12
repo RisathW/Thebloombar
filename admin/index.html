@@ -34,6 +34,7 @@
       <a href="#today" data-nav="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>Today</a>
       <a href="#orders" data-nav="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Orders<b id="navNew" hidden></b></a>
       <a href="#deliveries" data-nav="deliveries"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Deliveries</a>
+      <a href="#flowers" data-nav="flowers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="2"/><path d="M12 6a3 3 0 1 0-2 2 3 3 0 1 0 2 2 3 3 0 1 0 2-2 3 3 0 1 0-2-2M12 13v8M12 19c-3 0-5-1.500-5-4 3 0 5 1.500 5 4"/></svg>Flowers</a>
       <a href="#sales" data-nav="sales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg>Sales</a>
     </nav>
     <div class="me"><span id="whoEmail"></span><a href="/" target="_blank" rel="noopener">Open the shop</a><button class="plain" type="button" data-signout>Sign out</button></div>
@@ -50,6 +51,23 @@
         <div id="list"></div>
       </section>
       <section data-view="deliveries"></section>
+      <section data-view="flowers">
+        <div class="vhead"><div><h1>Flowers</h1><p id="flSub"></p></div>
+          <div class="chips"><button class="chip" type="button" data-tab="order">Supplier order</button><button class="chip" type="button" data-tab="recipes">Recipes</button></div></div>
+        <div id="flOrder">
+          <div class="chips" id="flWeeks"></div>
+          <div class="cols fl">
+            <div class="stack">
+              <section class="panel" id="flList"></section>
+              <section class="panel"><div class="phead"><h2>Message for the supplier</h2></div>
+                <pre class="letter" id="flMsg" tabindex="0" aria-label="Message for the supplier"></pre>
+                <div class="links"><button class="btn" type="button" id="flCopy">Copy message</button><a class="btn line" id="flWa" target="_blank" rel="noopener">Open in WhatsApp</a></div></section>
+            </div>
+            <section class="panel" id="flPlan"></section>
+          </div>
+        </div>
+        <div id="flRecipes" hidden></div>
+      </section>
       <section data-view="sales"></section>
     </div>
   </main>
@@ -62,6 +80,8 @@
 
 <script type="module">
 import * as A from '/admin/orders.js';
+import * as F from '/admin/stock.js';
+import { FLOWERS, GROUPS, PRODUCTS } from '/admin/menu.generated.js';
 const V = '13.5.0', MAX = 500;
 const gateMsg = document.getElementById('gateMsg');
 let cfg = null;
@@ -127,7 +147,7 @@ const runList = list => [...A.SLOTS, ['', 'No time given', '', 24]].map((s, i) =
 }).join('');
 const makeList = list => {
   const m = A.toMake(list.filter(o => ['new', 'confirmed'].includes(A.stageOf(o))));
-  return m.length ? `<ul class="make">${m.map(x => `<li><b>${x.q}</b><span>${esc(x.name)}</span></li>`).join('')}</ul>` : '<p class="empty">Nothing left to make.</p>';
+  return m.length ? `<ul class="make">${m.map(x => `<li><b>${x.q}</b><span>${esc(x.name)}${F.recipeText(x.name) ? `<small>${x.q > 1 ? 'Each: ' : ''}${esc(F.recipeText(x.name))}</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="empty">Nothing left to make.</p>';
 };
 const compare = (c, days) => c === null ? 'Nothing earlier to compare with' : Math.round(c * 100) === 0 ? `Same as the ${days} days before` : `${c > 0 ? 'Up' : 'Down'} ${Math.abs(Math.round(c * 100))}% on the ${days} days before`;
 
@@ -201,6 +221,73 @@ function viewSales() {
       <section class="panel"><div class="phead"><h2>How people pay</h2></div>${ranked(s.payments, lkr)}</section></div>
     <p class="soft small mt">Card orders count once PayHere confirms the payment. Cash and bank orders count once you confirm them. Cancelled orders are left out.${orders.length >= MAX ? ` Based on your newest ${MAX} orders.` : ''}</p>`;
 }
+
+/* ---------- Flowers: the supplier order and the recipes ---------- */
+// What the shop expects to sell is kept on this device only; it holds no customer details.
+const KEY = 'bloombar-flower-plan', START = { expect: {}, buffer: 15, drops: 2 };
+const whole = (v, min, max) => Math.min(max, Math.max(min, Math.round(Number(v)) || 0));
+let fl = { ...START }, flWeek = 0, flTab = 'order';
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.expect) fl = { expect: s.expect, buffer: whole(s.buffer, 0, 100), drops: whole(s.drops, 1, 7) }; } catch {}
+const saveFl = () => { try { localStorage.setItem(KEY, JSON.stringify(fl)); } catch {} };
+const num = (id, label, small, max) => `<div class="prow"><label for="${id}">${label}${small}</label><input id="${id}" type="number" min="0" max="${max}" step="1" inputmode="numeric"></div>`;
+$('#flPlan').innerHTML = `<div class="phead"><h2>Bouquets you expect to sell</h2></div>
+  <p class="soft small">Orders you already have are counted for you. Add the number you expect in total. If you have more orders than that, the orders are used.</p>
+  <div class="links mt"><button class="btn line" type="button" id="flLaunch">Use launch week numbers</button><button class="btn line" type="button" id="flClear">Clear</button></div>
+  ${GROUPS.map(([g, name]) => `<h3>${esc(name)}</h3>${PRODUCTS.filter(p => p.group === g).map(p => num('fl-' + p.id, esc(p.name), `<small data-booked="${p.id}"></small>`, 999)).join('')}`).join('')}
+  <h3>The order</h3>${num('flBuffer', 'Extra for spoilage and photos', '<small>Percent</small>', 100)}${num('flDrops', 'Deliveries this week', '', 7)}`;
+const fillPlan = () => { for (const p of PRODUCTS) $('#fl-' + p.id).value = fl.expect[p.id] || ''; $('#flBuffer').value = fl.buffer; $('#flDrops').value = fl.drops; };
+fillPlan();
+const weekFrom = w => A.addDays(today(), w * 7), weekName = w => `${dayMonth(weekFrom(w))} to ${dayMonth(A.addDays(weekFrom(w), 6))}`;
+let flRows = [];
+function drawFlowers() {
+  const b = F.booked(orders, weekFrom(flWeek), A.addDays(weekFrom(flWeek), 6)), plan = F.planned(fl.expect, b);
+  flRows = F.supplierOrder(plan, b.stems, fl.buffer, fl.drops);
+  const total = Object.values(plan).reduce((a, n) => a + n, 0) + b.custom, other = Object.entries(b.unknown).map(([n, q]) => `${q} × ${n}`).join(', ');
+  $$('[data-tab]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tab === flTab));
+  $('#flOrder').hidden = flTab !== 'order'; $('#flRecipes').hidden = flTab !== 'recipes';
+  $('#flSub').textContent = flTab === 'order' ? `Everything to buy for ${weekName(flWeek)}` : 'How to make every bouquet on the menu';
+  draw($('#flWeeks'), [['Next 7 days', 0], ['The week after', 1]].map(([l, w]) => `<button class="chip" type="button" data-week="${w}" data-k="w-${w}" aria-pressed="${w === flWeek}">${l}<b>${weekName(w)}</b></button>`).join(''));
+  for (const el of $$('[data-booked]')) el.textContent = b.products[el.dataset.booked] ? `${b.products[el.dataset.booked]} ordered` : '';
+  const split = fl.drops > 1;
+  draw($('#flList'), `<div class="phead"><h2>Flowers to order</h2>${flRows.length ? '<button class="btn line" type="button" id="flPrint" data-k="flp">Print</button>' : ''}</div>
+    ${flRows.length ? `<p class="soft small">For ${count(total, 'bouquet')}, with ${fl.buffer}% extra.</p>${orderTable(split)}` : '<p class="empty">No bouquets for this week yet. Add the numbers you expect to sell.</p>'}
+    ${b.custom ? `<p class="msg mt">${count(b.custom, 'custom bouquet')} included, flower by flower. Check the order for any greenery they need.</p>` : ''}
+    ${other ? `<p class="msg mt">Not included, because they are not on the stock list: ${esc(other)}.</p>` : ''}`);
+  const text = flRows.length ? F.supplierMessage(flRows, fl.drops) : '';
+  $('#flMsg').textContent = text || 'The message appears here once there are flowers to order.';
+  $('#flCopy').disabled = !text; $('#flWa').hidden = !text; $('#flWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+}
+const dot = k => `<i class="dot" style="background:${FLOWERS[k][2]}"></i>`;
+const orderTable = split => `<table class="buy"><thead><tr><th>Flower</th><th class="num">Order</th>${split ? '<th class="num">Each delivery</th>' : ''}</tr></thead>${F.SECTIONS.map(([title, has]) => {
+  const l = flRows.filter(r => has(r.id)); if (!l.length) return '';
+  return `<tbody><tr class="grp"><th colspan="${split ? 3 : 2}">${title}</th></tr>${l.map(r => `<tr><td>${dot(r.id)}${esc(r.name)}, ${esc(r.colour.toLowerCase())}${r.note ? `<small>${esc(r.note)}</small>` : ''}</td><td class="num"><b>${esc(r.orderAs)}</b>${r.orderAs.includes('bunch') ? `<small>${r.total} ${esc(r.unit)}</small>` : ''}</td>${split ? `<td class="num">${r.each}</td>` : ''}</tr>`).join('')}</tbody>`; }).join('')}</table>`;
+const recipeCards = GROUPS.map(([g, name]) => `<h2>${esc(name)}</h2><div class="rgrid">${PRODUCTS.filter(p => p.group === g).map(p => `<article class="panel recipe"><h3>${esc(p.name)}</h3><ul>${Object.entries(p.r).map(([k, n]) => `<li><i class="box"></i><b>${n}</b>${dot(k)}<span>${esc(FLOWERS[k][n === 1 ? 0 : 1])}</span></li>`).join('')}</ul><p><b>Wrap:</b> ${esc(F.MAKING[p.id][0])}</p>${p.note || p.notice ? `<p><b>Note:</b> ${esc([p.note, p.notice && `Needs ${count(p.notice, 'day')}’ notice.`.replace('1 day’', '1 day’s')].filter(Boolean).join(' '))}</p>` : ''}</article>`).join('')}</div>`).join('');
+const recipeRules = '<ul class="rules"><li>Trim stems at an angle</li><li>Remove leaves below the tie</li><li>Biggest flowers in the middle</li><li>Add a handwritten card</li></ul>';
+$('#flRecipes').innerHTML = `<div class="rtop">${recipeRules}<button class="btn line" type="button" id="rPrint">Print recipes</button></div>${recipeCards}`;
+$('[data-view=flowers]').addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'flBuffer') fl.buffer = whole(e.target.value, 0, 100);
+  else if (id === 'flDrops') fl.drops = whole(e.target.value, 1, 7);
+  else fl.expect = { ...fl.expect, [id.slice(3)]: whole(e.target.value, 0, 999) };
+  saveFl(); drawFlowers();
+});
+$('[data-view=flowers]').addEventListener('change', fillPlan); // shows the number actually used
+$('[data-view=flowers]').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) { flTab = b.dataset.tab; render(); }
+  else if (b.dataset.week) { flWeek = +b.dataset.week; render(); }
+  else if (b.id === 'flLaunch' || b.id === 'flClear') {
+    const before = fl.expect, put = x => { fl.expect = x; saveFl(); fillPlan(); render(); };
+    put(b.id === 'flLaunch' ? { ...F.LAUNCH } : {});
+    toast(b.id === 'flLaunch' ? 'Launch week numbers added' : 'Numbers cleared', () => { put(before); toast('Changed back'); });
+  }
+  else if (b.id === 'flPrint') doPrint(`<h1>Flower order</h1><p>${esc(weekName(flWeek))}</p>${orderTable(fl.drops > 1)}`);
+  else if (b.id === 'rPrint') doPrint(`<h1>Bouquet recipes</h1>${recipeRules}${recipeCards}`);
+  else if (b.id === 'flCopy') {
+    try { await navigator.clipboard.writeText($('#flMsg').textContent); toast('Message copied. Paste it into your chat with the supplier.'); }
+    catch { getSelection().selectAllChildren($('#flMsg')); toast('The message is selected. Copy it with your keyboard or a long press.'); }
+  }
+});
 
 /* ---------- one order ---------- */
 const greeting = o => {
@@ -276,7 +363,7 @@ async function setStage(id, stage, undoing) {
 }
 
 /* ---------- drawing and moving around ---------- */
-const VIEWS = { today: viewToday, orders: null, deliveries: viewDeliveries, sales: viewSales };
+const VIEWS = { today: viewToday, orders: null, deliveries: viewDeliveries, flowers: null, sales: viewSales };
 const view = () => Object.hasOwn(VIEWS, location.hash.slice(1)) ? location.hash.slice(1) : 'today';
 function render() {
   if (!ready) return;
@@ -284,6 +371,7 @@ function render() {
   $$('[data-view]').forEach(s => { s.hidden = s !== el; });
   $$('[data-nav]').forEach(a => a.dataset.nav === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (v === 'orders') drawOrders();
+  else if (v === 'flowers') drawFlowers();
   else { const open = $('#salesTable')?.open; draw(el, VIEWS[v]()); if (open && $('#salesTable')) $('#salesTable').open = true; }
   if ($('#drawer').open) drawDrawer();
   const n = orders.filter(at('new')).length;
@@ -341,7 +429,7 @@ onAuthStateChanged(auth, user => {
   ready = false; orders = []; seen = null; fresh.clear();
   if ($('#drawer').open) $('#drawer').close();
   // Signing out also clears every customer detail from the page.
-  ['[data-view=today]', '[data-view=deliveries]', '[data-view=sales]', '#chips', '#list', '#drawer'].forEach(s => draw($(s), ''));
+  ['[data-view=today]', '[data-view=deliveries]', '[data-view=sales]', '#chips', '#list', '#flList', '#drawer'].forEach(s => draw($(s), ''));
   $('#print').innerHTML = ''; $('#q').value = '';
   $('#app').hidden = !user; $('#gate').hidden = !!user; $('#loading').hidden = false; $('#views').hidden = true;
   if (!user) { document.title = 'Dashboard · The Bloom Bar'; gateMsg.textContent = 'Sign in with your Google account to see the orders.'; return; }

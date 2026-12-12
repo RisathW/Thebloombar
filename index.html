@@ -140,6 +140,12 @@ nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,
 .card .art svg{width:84%;height:auto;margin-bottom:6%}
 .card h3{margin-top:20px;font-size:25px}
 .card p{color:var(--soft);font-size:15px;margin-top:6px;flex:1}
+.card p.d{flex:none;color:var(--ink);font-family:"Cormorant Garamond",serif;font-style:italic;font-size:20px;line-height:1.25}
+.card p.in{font-size:15px;line-height:1.5}
+.gh{grid-column:1/-1;border-top:1px solid var(--line);padding-top:32px}
+.gh:first-child{border-top:0;padding-top:0}
+.gh h3{font-size:clamp(30px,3.4vw,40px)}
+.gh p{color:var(--soft);margin-top:8px;max-width:56ch}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
 .price{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;white-space:nowrap}
 .empty-feel{grid-column:1/-1;color:var(--soft);padding:40px 0}
@@ -235,7 +241,7 @@ body.open .drawer{transform:none}
 @media(max-width:1120px){.links{display:none}}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.navin{justify-content:space-between}}
 @media(max-width:820px){.hgrid,.bgrid,.wgrid,.story,.cgrid,.sec-head{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 18px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.reels{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.arch{max-width:460px;margin:0 auto}.hgrid{gap:36px}.hero .copy{display:contents}.hero .words{order:1}.hero .arch{order:2}.hero .cta{order:3;margin-top:0}.hero .snav{order:3;margin-top:-6px}.hero .promise{order:4;margin-top:0}}
-@media(max-width:600px){.band{padding-block:64px}.grid{gap:32px 14px}.card h3{font-size:21px}.card p{display:none}.day{grid-template-columns:minmax(0,1fr);gap:6px}.svc{columns:1}.two,.checks{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr);gap:28px}.reels{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.reel{flex:0 0 68%;scroll-snap-align:start}.blogo{height:38px}.bag span{display:none}.fab{display:flex;position:fixed;left:16px;right:16px;bottom:16px;z-index:30;justify-content:space-between;box-shadow:0 10px 30px rgba(60,10,25,.25)}}
+@media(max-width:600px){.band{padding-block:64px}.grid{gap:32px 14px}.card h3{font-size:21px}.card p.in{font-size:14px}.card p.d{font-size:18px}.day{grid-template-columns:minmax(0,1fr);gap:6px}.svc{columns:1}.two,.checks{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr);gap:28px}.reels{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.reel{flex:0 0 68%;scroll-snap-align:start}.blogo{height:38px}.bag span{display:none}.fab{display:flex;position:fixed;left:16px;right:16px;bottom:16px;z-index:30;justify-content:space-between;box-shadow:0 10px 30px rgba(60,10,25,.25)}}
 
 /* new: petals, bloom, quiz, meanings, love notes, countdown, music, card preview */
 header,section,footer{position:relative;z-index:1}
@@ -549,37 +555,88 @@ const AREAS = [ // [area, sample delivery fee in LKR, district]
   ['Collect from us (free)', 0, 'Collect']
 ];
 const FEELINGS = [['all','Everything'],['love','I love you'],['miss','I miss you'],['sorry',"I'm sorry"],['thanks','Thank you'],['celebrate','Congratulations'],['amma','For Amma']];
-// Ramudi's draft menu (DEVELOPER-BRIEF section 5). Prices and descriptions: confirm with Ramudi before going live.
+const FLOWERS = { // id: [one, many, colour, how it is drawn, and for greenery the words customers see]
+  'rose-red':['red rose', 'red roses', '#9B2C4B', 'rose'],
+  'rose-pink':['pink rose', 'pink roses', '#E7B3C0', 'rose'],
+  'rose-white':['white rose', 'white roses', '#FBF6F0', 'rose'],
+  'rose-yellow':['yellow rose', 'yellow roses', '#F2C14E', 'rose'],
+  'rose-peach':['peach rose', 'peach roses', '#F2B89A', 'rose'],
+  'gerb-pink':['pink gerbera', 'pink gerberas', '#E98AA4', 'gerb'],
+  'gerb-orange':['orange gerbera', 'orange gerberas', '#EE8A4A', 'gerb'],
+  'gerb-yellow':['yellow gerbera', 'yellow gerberas', '#F2C14E', 'gerb'],
+  'carn-pink':['soft pink carnation', 'soft pink carnations', '#F1B6C3', 'carn'],
+  'chrys-white':['white chrysanthemum spray', 'white chrysanthemum sprays', '#FFFDF9', 'chrys'],
+  'lily-white':['white lily', 'white lilies', '#FFFDF9', 'lily'],
+  sunflower:['sunflower', 'sunflowers', '#E8A922', 'sun'],
+  orchid:['purple orchid spray', 'purple orchid sprays', '#8E4A8C', 'orch'],
+  'anth-red':['red anthurium', 'red anthuriums', '#C8233F', 'anth'],
+  tulip:['tulip', 'tulips', '#EE9AB0', 'tulip'],
+  gyp:['sprig of baby’s breath', 'sprigs of baby’s breath', '#FFFDF9', '', 'baby’s breath'],
+  euc:['eucalyptus stem', 'eucalyptus stems', '#8FA89A', '', 'eucalyptus'],
+  fern:['fern leaf', 'fern leaves', '#4A6650', '', 'fern'],
+  monstera:['monstera leaf', 'monstera leaves', '#4A6650', '', 'monstera leaves']
+};
+const GROUPS = [ // [id, name, description]
+  ['love', 'To say I love you', 'Roses, wrapped by hand, for the person who is your favourite part of every day.'],
+  ['gentle', 'Gentle words', 'For sorry, for thank you, for Amma, and for the moments that ask for softness.'],
+  ['joy', 'Little joys', 'Bright, happy flowers for friends, smiles and ordinary days made special.'],
+  ['proud', 'Proud moments', 'Graduations, welcomes, promotions and openings, celebrated the way they deserve.'],
+  ['rare', 'Rare blooms', 'Orchids, anthuriums and tulips for someone who loves something different.']
+];
+// Ramudi's menu. Prices are still draft estimates: confirm with Ramudi before going live.
+// r: the recipe (FLOWERS id: how many). It draws the bouquet, tells customers what is inside,
+// and works out the supplier order in the dashboard, so change a recipe only here.
 // from:true shows "from" before the price (the price charged is the starting size).
 // notice: days ahead the bouquet must be ordered (checked on the page and on the server).
-// After changing anything here, run "npm run build" and commit server/catalog.generated.mjs.
+// After changing anything here, run "npm run build" and commit the two generated files.
 const PRODUCTS = [
-  // Love
-  {id:'one-rose', name:'One Rose', feel:['love','sorry','miss'], price:750, d:'A single red rose, wrapped by hand. Sometimes one is all it takes.', f:{n:1, c:['#9B2C4B']}, w:'cream'},
-  {id:'classic-six', name:'Classic Six', feel:['love','miss'], price:3500, d:'Six red roses with baby’s breath, softly wrapped.', f:{n:6, c:['#9B2C4B'], g:1}, w:'cream'},
-  {id:'forever-yours', name:'Forever Yours', feel:['love','sorry'], price:6500, d:'Twelve red roses, the classic way to say it.', f:{n:12, c:['#9B2C4B','#7A1F39'], g:1}, w:'blush'},
-  {id:'keepsake-box', name:'Rose Keepsake Box', feel:['love','celebrate'], price:7500, from:true, d:'Sixteen roses in a keepsake box. Larger boxes on request.', f:{n:16, c:['#9B2C4B','#7A1F39']}, w:'ink'},
-  {id:'blush-promise', name:'Blush Promise', feel:['love','thanks','miss'], price:3500, d:'Blush and pink roses, as gentle as a promise.', f:{n:8, c:['#F6D9DF','#E7B3C0','#B5506B'], g:1}, w:'blush'},
+  // To say I love you
+  {id:'one-rose', name:'One Rose', group:'love', feel:['love','sorry','miss'], price:750, d:'A small hello that says everything',
+   r:{'rose-red':1, gyp:1}, w:'cream', note:'Any rose colour you like, just tell us on WhatsApp.'},
+  {id:'classic-six', name:'Classic Six', group:'love', feel:['love','miss'], price:3500, d:'For no reason at all, which is the best reason',
+   r:{'rose-red':6, gyp:3, euc:2}, w:'cream', note:'Red, pink, white or peach, just tell us on WhatsApp.'},
+  {id:'forever-yours', name:'Forever Yours', group:'love', feel:['love','sorry'], price:6500, d:'A dozen red roses for the one you choose every day',
+   r:{'rose-red':12, gyp:4, euc:3}, w:'cream'},
+  {id:'keepsake-box', name:'Rose Keepsake Box', group:'love', feel:['love','celebrate'], price:7500, from:true, d:'Sixteen roses resting in a round keepsake box',
+   r:{'rose-red':16, gyp:2}, w:'blush', note:'A box they can keep.'},
+  {id:'blush-promise', name:'Blush Promise', group:'love', feel:['love','thanks','miss'], price:3500, d:'Soft pinks and whites for a love that feels like home',
+   r:{'rose-pink':4, 'rose-white':3, 'carn-pink':3, gyp:3, euc:2}, w:'blush'},
   // Gentle words
-  {id:'little-sorry', name:'Little Sorry', feel:['sorry','miss'], price:2000, d:'A small, honest bouquet for the words that are hard to say.', f:{n:3, c:['#F6D9DF','#FBF6F0']}, w:'cream'},
-  {id:'for-amma', name:'For Amma', feel:['amma','thanks'], price:3000, d:'Pink and cream roses for the one who gave you everything.', f:{n:7, c:['#B5506B','#F6D9DF','#FBF6F0'], g:1}, w:'blush'},
-  {id:'pure-grace', name:'Pure Grace', feel:['thanks','amma','sorry'], price:4500, d:'White lilies and white roses, calm and graceful.', f:{n:9, c:['#FBF6F0','#FFFDF9'], eu:1}, w:'sage'},
-  {id:'welcome-home', name:'Welcome Home', feel:['miss','celebrate'], price:4500, d:'A warm, bright bunch to say how glad you are they’re back.', f:{n:10, c:['#E8A922','#F6D9DF','#B5506B'], t:'mix'}, w:'cream'},
-  {id:'hello-little-one', name:'Hello Little One', feel:['celebrate','amma'], price:4000, d:'Soft pastel blooms to welcome a new baby.', f:{n:9, c:['#F6D9DF','#FBF6F0','#E7B3C0'], wax:1}, w:'blush'},
+  {id:'little-sorry', name:'Little Sorry', group:'gentle', feel:['sorry','miss'], price:2000, d:'Three pink roses, for when words come out wrong',
+   r:{'rose-pink':3, gyp:2, euc:1}, w:'blush'},
+  {id:'for-amma', name:'For Amma', group:'gentle', feel:['amma','thanks'], price:3000, d:'Carnations and roses for the heart that raised you',
+   r:{'carn-pink':6, 'rose-pink':2, 'chrys-white':2, fern:3}, w:'blush'},
+  {id:'pure-grace', name:'Pure Grace', group:'gentle', feel:['thanks','amma','sorry'], price:4500, d:'White lilies and roses, quiet and calm',
+   r:{'lily-white':2, 'rose-white':5, euc:3}, w:'cream', note:'Also gentle for sympathy.'},
+  {id:'welcome-home', name:'Welcome Home', group:'gentle', feel:['miss','celebrate'], price:4500, d:'A warm armful for a door that opens again',
+   r:{'rose-peach':4, 'gerb-yellow':3, 'chrys-white':2, fern:3}, w:'kraft'},
+  {id:'hello-little-one', name:'Hello Little One', group:'gentle', feel:['celebrate','amma'], price:4000, d:'Soft whites and pinks for the newest heartbeat',
+   r:{'rose-white':4, 'carn-pink':4, gyp:4}, w:'cream'},
   // Little joys
-  {id:'happy-heart', name:'Happy Heart', feel:['thanks','celebrate'], price:2500, d:'Cheerful gerberas and roses for a happy day.', f:{n:5, c:['#B5506B','#E8A922','#F6D9DF'], t:'mix'}, w:'cream'},
-  {id:'sunshine-hug', name:'Sunshine Hug', feel:['thanks','miss'], price:3000, d:'Yellow blooms that feel like a warm hug.', f:{n:7, c:['#E8A922','#FBF6F0'], t:'gerb'}, w:'cream'},
-  {id:'little-cheers', name:'Little Cheers', feel:['celebrate','thanks'], price:3000, d:'A bright little bunch for birthdays and good news.', f:{n:7, c:['#E7B3C0','#E8A922','#9B2C4B'], t:'mix'}, w:'blush'},
-  {id:'tiny-hooray', name:'Tiny Hooray', feel:['celebrate'], price:1500, d:'A tiny bunch with a big smile.', f:{n:3, c:['#E8A922','#F6D9DF'], t:'gerb'}, w:'cream'},
+  {id:'happy-heart', name:'Happy Heart', group:'joy', feel:['thanks','celebrate'], price:2500, d:'Bright gerberas for a friend who makes days lighter',
+   r:{'gerb-pink':2, 'gerb-orange':2, 'carn-pink':2, gyp:2, fern:2}, w:'kraft'},
+  {id:'sunshine-hug', name:'Sunshine Hug', group:'joy', feel:['thanks','miss'], price:3000, d:'Sunflowers and yellow roses, like a hug in colour',
+   r:{sunflower:3, 'rose-yellow':3, fern:3}, w:'kraft'},
+  {id:'little-cheers', name:'Little Cheers', group:'joy', feel:['celebrate','thanks'], price:3000, d:'Peach roses and gerberas for small wins worth noticing',
+   r:{'rose-peach':4, 'gerb-yellow':2, 'chrys-white':1, fern:2}, w:'kraft'},
+  {id:'tiny-hooray', name:'Tiny Hooray', group:'joy', feel:['celebrate'], price:1500, d:'One sunflower and one white rose, a pocket of joy',
+   r:{sunflower:1, 'rose-white':1, gyp:1}, w:'cream'},
   // Proud moments
-  {id:'proud-of-you', name:'Proud of You', feel:['celebrate'], price:3500, d:'For exams passed, jobs won and brave new steps.', f:{n:8, c:['#9B2C4B','#E8A922','#FBF6F0'], t:'mix'}, w:'cream'},
-  {id:'graduation-glow', name:'Graduation Glow', feel:['celebrate'], price:4500, d:'A glowing bouquet for graduation day.', f:{n:11, c:['#E8A922','#FBF6F0','#B5506B'], t:'mix', eu:1}, w:'ink'},
-  {id:'grand-success', name:'Grand Success', feel:['celebrate','thanks'], price:8000, from:true, notice:1, d:'A grand arrangement for openings and big achievements.', f:{n:22, c:['#9B2C4B','#E8A922','#FBF6F0','#7A1F39'], t:'mix', fern:1}, w:'ink'},
-  {id:'orchid-garland', name:'Orchid Garland', feel:['celebrate','thanks'], price:3500, d:'A fresh orchid garland for welcomes, prize-givings and blessings.', f:{n:9, c:['#B5506B','#FBF6F0','#E7B3C0']}, w:'cream'},
+  {id:'proud-of-you', name:'Proud of You', group:'proud', feel:['celebrate'], price:3500, d:'Golden roses for a promotion or a big first step',
+   r:{'rose-yellow':5, 'gerb-orange':3, euc:2}, w:'cream'},
+  {id:'graduation-glow', name:'Graduation Glow', group:'proud', feel:['celebrate'], price:4500, d:'Roses and sunflowers with a little graduation cap',
+   r:{'rose-red':6, sunflower:2, gyp:2, euc:2}, w:'cream', note:'Perfect for convocation day.'},
+  {id:'grand-success', name:'Grand Success', group:'proud', feel:['celebrate','thanks'], price:8000, from:true, notice:1, d:'A tall standing arrangement for openings and big days',
+   r:{'rose-red':12, 'gerb-orange':3, 'gerb-yellow':3, 'anth-red':4, 'lily-white':2, monstera:3, fern:5}, w:'blush', note:'Made to order.'},
+  {id:'orchid-garland', name:'Orchid Garland', group:'proud', feel:['celebrate','thanks'], price:3500, d:'A purple orchid garland to welcome, honour and celebrate',
+   r:{orchid:6}, w:'cream', inside:'About 50 purple orchid blooms, threaded by hand, with a rose ribbon tassel', note:'For graduations, welcomes and weddings.'},
   // Rare blooms
-  {id:'orchid-muse', name:'Orchid Muse', feel:['love','thanks'], price:5000, d:'Elegant orchids, simply wrapped.', f:{n:9, c:['#B5506B','#E7B3C0','#FBF6F0'], eu:1}, w:'sage'},
-  {id:'island-love', name:'Island Love', feel:['love','celebrate'], price:4500, d:'Glossy red anthuriums, a little piece of island love.', f:{n:7, c:['#9B2C4B','#7A1F39'], fern:1}, w:'cream'},
-  {id:'tulip-dream', name:'Tulip Dream', feel:['love','celebrate'], price:8000, from:true, notice:3, d:'Tulips, softly wrapped. A pre-order bouquet.', f:{n:12, c:['#E7B3C0','#F6D9DF','#B5506B']}, w:'blush'}
+  {id:'orchid-muse', name:'Orchid Muse', group:'rare', feel:['love','thanks'], price:5000, d:'Graceful orchid sprays for someone quietly elegant',
+   r:{orchid:5, fern:3}, w:'cream'},
+  {id:'island-love', name:'Island Love', group:'rare', feel:['love','celebrate'], price:4500, d:'Glossy red anthuriums, a love letter from the tropics',
+   r:{'anth-red':5, monstera:3}, w:'cream'},
+  {id:'tulip-dream', name:'Tulip Dream', group:'rare', feel:['love','celebrate'], price:8000, from:true, notice:3, d:'Ten tulips, rare and lovely in our warm island air',
+   r:{tulip:10, euc:2}, w:'cream'}
 ];
 const STEMS = [ // id, name, colour, type, price per stem (LKR). Gerbera price is a sample.
   ['red','Red rose','#9B2C4B','rose',300], ['deep','Deep red rose','#7A1F39','rose',300], ['pink','Pink rose','#B5506B','rose',300],
@@ -591,7 +648,7 @@ const TOUCHES = [ // id, name, swatch, price (LKR, samples)
 ];
 const MAX_STEMS = 60;
 const WRAPS = [['Cream','cream','#FBF6F0'],['Blush','blush','#F6D9DF'],['Sage','sage','#5E7D63'],['Ink','ink','#2E2A2B']];
-const WRAPCOL = {cream:['#FFFDF9','#EFE5DA','#F7EEE6'], blush:['#F9E3E8','#E7B3C0','#F6D9DF'], ink:['#3A3436','#262223','#312C2D'], sage:['#6E8C73','#4A6650','#5E7D63']};
+const WRAPCOL = {cream:['#FFFDF9','#EFE5DA','#F7EEE6'], blush:['#F9E3E8','#E7B3C0','#F6D9DF'], ink:['#3A3436','#262223','#312C2D'], sage:['#6E8C73','#4A6650','#5E7D63'], kraft:['#DDBD95','#C49D70','#D0AC81']};
 const SERVICES = ['Bridal bouquet','Poruwa flowers','Settee back & stage','Bridal car','Buttonholes & corsages','Table centrepieces'];
 const FAQ = [
   ['Where do you deliver?','Across the Colombo, Galle and Matara districts. The fee for your area appears in your order, and we’ll confirm your delivery time when we reply on WhatsApp.'],
@@ -618,7 +675,21 @@ const rose = (x, y, r, c) => { const light = parseInt(c.slice(1, 3), 16) > 200; 
   return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${r}" fill="${c}"/><path d="M${-r*.72} ${r*.3}C${-r*.5} ${r*.86} ${r*.56} ${r*.9} ${r*.76} ${r*.28}" stroke="${d}" stroke-width="${(r*.1).toFixed(2)}" fill="none" stroke-linecap="round"/><path d="M${-r*.38} ${-r*.1}C${-r*.38} ${-r*.58} ${r*.42} ${-r*.58} ${r*.42} ${-r*.1}C${r*.42} ${r*.38} ${-r*.24} ${r*.42} ${-r*.28} ${r*.04}C${-r*.3} ${-r*.24} ${r*.1} ${-r*.28} ${r*.14} ${-r*.04}" stroke="${d}" stroke-width="${(r*.1).toFixed(2)}" fill="none" stroke-linecap="round"/><path d="M${-r*.86} ${-r*.32}C${-r*.7} ${-r*.8} ${-r*.14} ${-r*1} ${r*.24} ${-r*.9}" stroke="${l}" stroke-width="${(r*.1).toFixed(2)}" fill="none" stroke-linecap="round"/></g>`; };
 const gerb = (x, y, r, c) => { let p = ''; for (let i = 0; i < 12; i++) p += `<ellipse rx="${(r*.26).toFixed(2)}" ry="${(r*.56).toFixed(2)}" cy="${(-r*.52).toFixed(2)}" transform="rotate(${i*30})" fill="${i % 2 ? c : shade(c, .92)}"/>`;
   return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${p}<circle r="${(r*.3).toFixed(2)}" fill="#6B4A2B"/></g>`; };
+const petals = (x, y, r, c, n, rx, ry, off, ctr) => { let p = ''; for (let i = 0; i < n; i++) p += `<ellipse rx="${(r*rx).toFixed(2)}" ry="${(r*ry).toFixed(2)}" cy="${(-r*off).toFixed(2)}" transform="rotate(${(i*360/n).toFixed(1)})" fill="${i % 2 ? c : shade(c, .9)}"/>`; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${p}${ctr ? `<circle r="${(r*ctr[0]).toFixed(2)}" fill="${ctr[1]}"/>` : ''}</g>`; };
+const DRAW = {
+  gerb, rose,
+  sun: (x, y, r, c) => petals(x, y, r * 1.1, c, 14, .22, .5, .55, [.38, '#5A3B22']),
+  carn: (x, y, r, c) => petals(x, y, r, c, 16, .34, .5, .42, [.32, shade(c, .85)]),
+  chrys: (x, y, r, c) => petals(x, y, r, c === '#FFFDF9' ? '#F7F1E6' : c, 22, .12, .5, .5, [.2, '#D8C27A']),
+  lily: (x, y, r, c) => petals(x, y, r * 1.15, c === '#FFFDF9' ? '#FFF8F2' : c, 6, .26, .62, .55, [.14, '#E8A922']),
+  orch: (x, y, r, c) => petals(x, y, r * .95, c, 5, .36, .55, .45, [.2, '#FBF6F0']),
+  anth: (x, y, r, c) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(-20)"><path d="M0 ${(r*.9).toFixed(1)} C${(-r*1.5).toFixed(1)} ${(-r*.1).toFixed(1)} ${(-r*.8).toFixed(1)} ${(-r*1.2).toFixed(1)} 0 ${(-r*.5).toFixed(1)} C${(r*.8).toFixed(1)} ${(-r*1.2).toFixed(1)} ${(r*1.5).toFixed(1)} ${(-r*.1).toFixed(1)} 0 ${(r*.9).toFixed(1)}Z" fill="${c}"/><path d="M0 ${(-r*.2).toFixed(1)} L${(r*.25).toFixed(1)} ${(-r*1).toFixed(1)}" stroke="#F2C14E" stroke-width="${(r*.22).toFixed(1)}" stroke-linecap="round"/></g>`,
+  tulip: (x, y, r, c) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M${(-r*.8).toFixed(1)} ${(-r*.5).toFixed(1)} L${(-r*.4).toFixed(1)} ${(-r*.1).toFixed(1)} L0 ${(-r*.75).toFixed(1)} L${(r*.4).toFixed(1)} ${(-r*.1).toFixed(1)} L${(r*.8).toFixed(1)} ${(-r*.5).toFixed(1)} C${(r*.9).toFixed(1)} ${(r*.5).toFixed(1)} ${(r*.4).toFixed(1)} ${(r*.9).toFixed(1)} 0 ${(r*.9).toFixed(1)} C${(-r*.4).toFixed(1)} ${(r*.9).toFixed(1)} ${(-r*.9).toFixed(1)} ${(r*.5).toFixed(1)} ${(-r*.8).toFixed(1)} ${(-r*.5).toFixed(1)}Z" fill="${c}"/><path d="M0 ${(-r*.75).toFixed(1)} L0 ${(r*.6).toFixed(1)}" stroke="${shade(c, .82)}" stroke-width="${(r*.1).toFixed(1)}"/></g>`
+};
+const garland = () => { let f = ''; const N = 15; for (let i = 0; i < N; i++) { const t = i / (N - 1), a = Math.PI * t, x = 100 - Math.cos(a) * 62, y = 26 + Math.sin(a) * 150; f += DRAW.orch(x, y, 11, i % 2 ? '#8E4A8C' : '#A866A6'); }
+  return `<svg viewBox="0 0 200 244" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M38 26 Q100 330 162 26" stroke="#5E7D63" stroke-width="2" fill="none"/>${f}<path d="M100 178 l-10 44 M100 178 l10 44" stroke="#9B2C4B" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="178" r="6" fill="#9B2C4B"/></svg>`; };
 function bouquet(o, opt = {}) {
+  if (o.garland) return garland();
   let s = 977 + o.n * 131 + (o.c[0].charCodeAt(2) || 0); const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
   const n = o.n, cx = 100, wc = WRAPCOL[o.w || 'cream'], rib = '#9B2C4B';
   const pts = [];
@@ -640,7 +711,7 @@ function bouquet(o, opt = {}) {
   if (o.wax && n > 1) for (let i = 0; i < 16; i++) { const a = rnd() * Math.PI * 2, k = R2 * (.8 + rnd() * .28), x = cx + Math.cos(a) * k, y = 92 + Math.sin(a) * k * .72; let pt = '';
     for (let j = 0; j < 5; j++) pt += `<circle cx="${(x + Math.cos(j * 1.2566) * 2.4).toFixed(1)}" cy="${(y + Math.sin(j * 1.2566) * 2.4).toFixed(1)}" r="1.7" fill="${i % 2 ? '#F6D9DF' : '#FFFDF9'}"/>`; extra += pt + `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.1" fill="#B5506B"/>`; }
   if (o.g) for (let i = 0; i < 22; i++) { const a = rnd() * Math.PI * 2, k = R2 * (.78 + rnd() * .3); gyp += `<circle cx="${(cx + Math.cos(a) * k).toFixed(1)}" cy="${(92 + Math.sin(a) * k * .72).toFixed(1)}" r="${(1.8 + rnd() * 1.6).toFixed(1)}" fill="#FFFDF9" stroke="#E6DCD3" stroke-width=".6"/>`; }
-  pts.forEach((p, i) => { if (o.mix) { const m = o.mix[i]; fl += (m[1] === 'gerb' ? gerb : rose)(p[0], p[1], p[2], m[0]); return; } const c = o.c[i % o.c.length]; const t = o.t === 'gerb' || (o.t === 'mix' && i % 3 === 1) ? gerb : rose; fl += t(p[0], p[1], p[2], c); });
+  pts.forEach((p, i) => { if (o.mix) { const m = o.mix[i]; fl += (DRAW[m[1]] || rose)(p[0], p[1], p[2], m[0]); return; } const c = o.c[i % o.c.length]; const t = o.t === 'gerb' || (o.t === 'mix' && i % 3 === 1) ? gerb : rose; fl += t(p[0], p[1], p[2], c); });
   const wl = n === 1 ? 72 : 36, wr = 200 - wl, wt = n === 1 ? 150 : 112, tip = 230;
   const back = n === 1 ? '' : `<path d="M${wl - 4} ${wt - 4} Q${cx} ${96 - R2 * 1.05} ${wr + 4} ${wt - 4} L${cx} 200z" fill="${wc[1]}" opacity=".9"/>`;
   const wrap = `<path d="M${wl} ${wt} L${cx} ${tip} L${wr} ${wt} L${cx + 26} ${wt + 16} L${cx} ${wt + 6} L${cx - 26} ${wt + 16}Z" fill="${wc[0]}"/><path d="M${wl} ${wt} L${cx} ${tip} L${cx - 26} ${wt + 16}Z" fill="${wc[1]}"/><path d="M${wr} ${wt} L${cx} ${tip} L${cx + 26} ${wt + 16}Z" fill="${wc[2]}"/>`;
@@ -649,6 +720,20 @@ function bouquet(o, opt = {}) {
   const tag = opt.tag ? `<g transform="translate(118 200) rotate(-10)"><path d="M-14 -4 L0 2" stroke="#9B2C4B" stroke-width="1"/><rect x="0" y="-6" width="64" height="26" rx="3" fill="#FFFDF9" stroke="#E6DCD3"/><circle cx="6" cy="7" r="2" fill="#E6DCD3"/><text x="36" y="7" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="600" font-size="10" fill="#9B2C4B">the bloom bar</text><text x="36" y="15" text-anchor="middle" font-family="Jost,sans-serif" font-size="3.6" letter-spacing=".35" fill="#2E2A2B">BLOOMS MADE WITH LOVE</text></g>` : '';
   return `<svg viewBox="0 0 200 244" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="100" cy="236" rx="${n === 1 ? 22 : 48}" ry="5" fill="#2E2A2B" opacity=".08"/><g class="${opt.sway ? 'sway' : ''}">${back}${stems}${back2}${leaves}${gyp}${extra}${fl}${wrap}${ribbon}</g>${tag}</svg>`;
 }
+
+// Draws a bouquet from its recipe, with the flowers mixed up the same way every time.
+const recipeArt = p => {
+  if (p.id === 'orchid-garland') return {garland:1};
+  const mix = Object.entries(p.r).flatMap(([k, n]) => FLOWERS[k][3] ? Array(n).fill([FLOWERS[k][2], FLOWERS[k][3]]) : []);
+  let s = 7 + p.id.length * 31; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let i = mix.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [mix[i], mix[j]] = [mix[j], mix[i]]; }
+  const m = mix.slice(0, 18);
+  return {n:m.length, c:[m[0][0]], mix:m, g:!!p.r.gyp, eu:!!p.r.euc, fern:!!(p.r.fern || p.r.monstera)};
+};
+PRODUCTS.forEach(p => { p.f = recipeArt(p); });
+const insideTxt = p => { if (p.inside) return p.inside;
+  const a = Object.entries(p.r).filter(([k]) => !FLOWERS[k][4]).map(([k, n]) => `${n} ${FLOWERS[k][n === 1 ? 0 : 1]}`).concat(Object.keys(p.r).filter(k => FLOWERS[k][4]).map(k => FLOWERS[k][4]));
+  return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0]; };
 
 /* ===== hero ===== */
 const SLIDES = [
@@ -706,7 +791,8 @@ let feel = 'all';
 $('#feel').innerHTML = FEELINGS.map(([k, l]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === feel}">${l}</button>`).join('');
 const renderShop = () => {
   const list = PRODUCTS.filter(p => feel === 'all' || p.feel.includes(feel));
-  $('#grid').innerHTML = list.length ? list.map(p => `<article class="card"><div class="art">${bouquet({...p.f, w:p.w})}</div><h3>${esc(p.name)}</h3><p>${esc(p.d)}${p.notice ? ` <span class="nb">${noticeTxt(p.notice)}</span>` : ''}</p><div class="row"><span class="price">${p.from ? 'from ' : ''}${lkr(p.price)}</span><button class="link" type="button" data-add="${p.id}">Add to order</button></div></article>`).join('') : `<p class="empty-feel">Nothing here yet. Try another feeling.</p>`;
+  const card = p => `<article class="card"><div class="art">${bouquet({...p.f, w:p.w})}</div><h3>${esc(p.name)}</h3><p class="d">${esc(p.d)}</p><p class="in">${esc(insideTxt(p))}.${p.note || p.notice ? ` <span class="nb">${esc([p.note, p.notice && noticeTxt(p.notice)].filter(Boolean).join(' '))}</span>` : ''}</p><div class="row"><span class="price">${p.from ? 'from ' : ''}${lkr(p.price)}</span><button class="link" type="button" data-add="${p.id}">Add to order</button></div></article>`;
+  $('#grid').innerHTML = feel === 'all' ? GROUPS.map(([id, name, d]) => `<div class="gh"><h3>${esc(name)}</h3><p>${esc(d)}</p></div>${list.filter(p => p.group === id).map(card).join('')}`).join('') : list.map(card).join('') || `<p class="empty-feel">Nothing here yet. Try another feeling.</p>`;
 };
 const setFeel = f => { feel = f; document.querySelectorAll('#feel .chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === f)); renderShop(); };
 $('#feel').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFeel(b.dataset.f); });
