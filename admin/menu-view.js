@@ -3,14 +3,10 @@ import { FLOWERS, GROUPS, PRODUCTS } from '/admin/menu.generated.js';
 import * as M from '/admin/menu.js';
 import * as F from '/admin/stock.js';
 
-const UPLOAD = 'https://github.com/RisathW/Thebloombar/upload/main/assets/bouquets';
-const BIG = 600; // KB; a prepared photo is far smaller
-
 export function menuScreen({ $, esc, lkr, count, draw, toast, save, changed }) {
-  let saved = null, rev = 0, blocked = '', photos = {}, edit = null, photoUrl = '';
+  let saved = null, rev = 0, blocked = '', edit = null;
   const use = list => PRODUCTS.splice(0, PRODUCTS.length, ...list);
   use(M.startMenu());
-  const loadPhotos = async () => { try { const r = await fetch('/assets/bouquets/photos.json', { cache: 'no-store' }); if (r.ok) { photos = await r.json(); changed(); } } catch {} };
 
   // Saves one change on top of the newest menu, and offers to undo it.
   const write = async (list, text) => {
@@ -31,7 +27,7 @@ export function menuScreen({ $, esc, lkr, count, draw, toast, save, changed }) {
 
   /* ---------- the list ---------- */
   const dots = p => `<span class="dots">${Object.keys(p.r).filter(k => !FLOWERS[k][4]).slice(0, 4).map(k => `<i style="background:${FLOWERS[k][2]}"></i>`).join('')}</span>`;
-  const thumb = p => `<span class="thumb">${photos[p.id] ? `<img src="/assets/bouquets/${encodeURIComponent(photos[p.id][0])}" alt="" loading="lazy">` : dots(p)}</span>`;
+  const thumb = p => `<span class="thumb">${dots(p)}</span>`;
   const arrow = (p, by, off) => `<button class="arrow" type="button" data-move="${by}" data-pid="${esc(p.id)}" data-k="m${by}-${esc(p.id)}" aria-label="Move ${esc(p.name)} ${by < 0 ? 'up' : 'down'}"${off || blocked ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${by < 0 ? 'M6 14l6-6 6 6' : 'M6 10l6 6 6-6'}"/></svg></button>`;
   const view = () => {
     const hidden = PRODUCTS.filter(p => p.hidden).length;
@@ -51,12 +47,6 @@ export function menuScreen({ $, esc, lkr, count, draw, toast, save, changed }) {
   const area = (f, v) => `<textarea id="ed-${f}" name="${f}" rows="2" maxlength="${M.MAX[f]}" aria-describedby="hint-${f} err-${f}">${esc(v)}</textarea>`;
   const options = (list, v) => list.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
   const flowerRow = (k = '', n = 1) => `<div class="frow"><select aria-label="Flower"><option value="">Choose a flower</option>${F.SECTIONS.map(([t, has]) => `<optgroup label="${t}">${options(Object.keys(F.STOCK).filter(has).map(x => [x, `${F.STOCK[x][0]}, ${F.STOCK[x][1].toLowerCase()}`]), k)}</optgroup>`).join('')}</select><input type="number" min="1" max="200" step="1" inputmode="numeric" value="${n}" aria-label="How many"><button class="x" type="button" data-unrow aria-label="Remove this flower">×</button></div>`;
-  const photoBox = p => {
-    const has = photos[p.id];
-    return `<div class="field"><span class="lab">Photo</span>${edit.isNew ? '<small>Save the bouquet first, then open it again to add its photo.</small>' : `
-      ${has ? `<img class="shot" src="/assets/bouquets/${encodeURIComponent(has[0])}" alt="The photo in the shop now">${has[1] > BIG ? `<p class="msg small">This photo is ${has[1] > 1000 ? (has[1] / 1024).toFixed(1) + ' MB' : has[1] + ' KB'}, which is slow on phones. Prepare it again below.</p>` : ''}` : '<small>No photo yet, so the shop shows the drawing.</small>'}
-      <label class="btn line file">Choose a photo<input class="sr" type="file" accept="image/*" id="edPhoto"></label><div id="edShot"></div>`}</div>`;
-  };
   const form = p => `<form novalidate><div class="dhead"><div><h2 id="edTitle">${edit.isNew ? 'New bouquet' : esc(p.name)}</h2><p class="soft small">${edit.isNew ? 'It goes into the shop when you save.' : 'Nothing changes in the shop until you save.'}</p></div><button class="x" type="button" data-shut aria-label="Close">×</button></div>
     <div class="dbody">
       ${field('name', 'Name', '', input('name', p.name, `maxlength="${M.MAX.name}"`))}
@@ -71,7 +61,6 @@ export function menuScreen({ $, esc, lkr, count, draw, toast, save, changed }) {
       ${field('note', 'Note for customers', 'Optional, such as “Perfect for convocation day.”', area('note', p.note))}
       ${field('inside', 'Your own words for what’s inside', 'Optional. Leave empty to use the recipe.', area('inside', p.inside))}
       <fieldset class="field"><legend>Shown when customers choose</legend><div class="ticks">${M.FEELS.map(([k, l]) => `<label class="tick"><input type="checkbox" name="feel" value="${k}"${p.feel.includes(k) ? ' checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div></fieldset>
-      ${photoBox(p)}
       <label class="tick"><input type="checkbox" name="live"${p.hidden ? '' : ' checked'}><span>Show in the shop</span></label>
       ${!edit.isNew && p.hidden ? '<div><button class="btn line" type="button" data-delete>Delete this bouquet</button></div>' : ''}
     </div>
@@ -106,26 +95,9 @@ export function menuScreen({ $, esc, lkr, count, draw, toast, save, changed }) {
     if (ok) dlg.close(); else if (dlg.open) foot();
   };
 
-  // Crops to the shop's 4:5 shape, makes it small, and gives it the bouquet's file name.
-  const prepare = async file => {
-    const box = $('#edShot'), id = edit.id; box.innerHTML = '<p class="soft small">Preparing…</p>';
-    try {
-      const img = await createImageBitmap(file), W = 800, H = 1000, k = Math.max(W / img.width, H / img.height), c = document.createElement('canvas');
-      c.width = W; c.height = H;
-      c.getContext('2d').drawImage(img, (W - img.width * k) / 2, (H - img.height * k) / 2, img.width * k, img.height * k);
-      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .82));
-      if (!edit || edit.id !== id) return;
-      URL.revokeObjectURL(photoUrl); photoUrl = URL.createObjectURL(blob);
-      const old = photos[id] && photos[id][0] !== `${id}.jpg` ? photos[id][0] : '';
-      box.innerHTML = `<img class="shot" src="${photoUrl}" alt="The prepared photo"><ol class="how"><li><a class="btn line" href="${photoUrl}" download="${id}.jpg">Download ${id}.jpg</a></li>
-        <li><a class="btn line" href="${UPLOAD}" target="_blank" rel="noopener">Open the photo folder on GitHub</a></li><li>Drag the file in, then press Commit changes. It shows in the shop after a minute or two.</li>${old ? `<li>Delete the old photo, ${esc(old)}, from the same folder.</li>` : ''}</ol>`;
-    } catch (e) { console.error(e); box.innerHTML = '<p class="msg small">This photo could not be opened. Save it as a JPG, then choose it again.</p>'; }
-  };
-
   dlg.addEventListener('submit', e => { e.preventDefault(); submit(); });
   dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); }); // the Escape key
-  dlg.addEventListener('close', () => { edit = null; dlg.innerHTML = ''; URL.revokeObjectURL(photoUrl); photoUrl = ''; changed(); });
-  dlg.addEventListener('change', e => { if (e.target.id === 'edPhoto' && e.target.files[0]) prepare(e.target.files[0]); });
+  dlg.addEventListener('close', () => { edit = null; dlg.innerHTML = ''; changed(); });
   dlg.addEventListener('input', e => {
     if (e.target.name !== 'price' || !edit.price) return;
     const n = Number(e.target.value); $('#edBig').textContent = n && (n < edit.price / 2 || n > edit.price * 2) ? `That is a big change from ${lkr(edit.price)}. Check the zeros.` : '';
@@ -148,7 +120,6 @@ export function menuScreen({ $, esc, lkr, count, draw, toast, save, changed }) {
 
   return {
     view,
-    start: () => { loadPhotos(); },
     stop: () => { if (dlg.open) dlg.close(); saved = null; rev = 0; blocked = ''; use(M.startMenu()); },
     // Called with the saved menu each time it changes in Firebase.
     receive: doc => { saved = M.savedMenu(doc); rev = doc ? Number(doc.rev) || 0 : 0; blocked = ''; use(saved || M.startMenu()); changed(); },

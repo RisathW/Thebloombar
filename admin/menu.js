@@ -12,6 +12,15 @@ const isGreenery = k => !!FLOWERS[k][4];
 
 const text = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const whole = v => v === '' || v === null || v === undefined ? NaN : Number(v);
+// Firebase does not keep the order of a recipe, so it is always put back: flowers before greenery,
+// then as in index.html, then the flower there is most of.
+const KINDS = Object.keys(FLOWERS);
+const ordered = (id, r) => {
+  const first = Object.keys((BUILT_IN.find(p => p.id === id) || { r: {} }).r);
+  const at = (list, k) => list.includes(k) ? list.indexOf(k) : list.length;
+  const green = k => Object.hasOwn(FLOWERS, k) && isGreenery(k) ? 1 : 0;
+  return Object.entries(r).sort(([a, n], [b, m]) => green(a) - green(b) || at(first, a) - at(first, b) || m - n || at(KINDS, a) - at(KINDS, b));
+};
 // Keeps only the fields a bouquet has, in the right form.
 export const tidy = p => {
   p = p && typeof p === 'object' ? p : {};
@@ -20,7 +29,7 @@ export const tidy = p => {
     feel: FEELS.map(f => f[0]).filter(f => Array.isArray(p.feel) && p.feel.includes(f)),
     price: whole(p.price), from: p.from === true, notice: whole(p.notice ?? 0) || 0,
     d: text(p.d, MAX.d), note: text(p.note, MAX.note), inside: text(p.inside, MAX.inside), how: text(p.how, MAX.how),
-    r: Object.fromEntries(Object.entries(p.r && typeof p.r === 'object' ? p.r : {}).map(([k, n]) => [k, whole(n)])),
+    r: Object.fromEntries(ordered(p.id, p.r && typeof p.r === 'object' ? p.r : {}).map(([k, n]) => [k, whole(n)])),
     w: text(p.w, 10), hidden: p.hidden === true
   };
 };

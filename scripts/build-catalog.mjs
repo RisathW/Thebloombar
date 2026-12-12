@@ -5,7 +5,7 @@
 //  2. Copies the public files (pages + assets) into public/, the folder the host serves,
 //     and writes the shop's text into the home page for search engines (scripts/seo.mjs).
 // "node scripts/build-catalog.mjs --check" only checks that the price file is up to date.
-import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, cpSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, cpSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { prerender } from './seo.mjs';
 
@@ -45,18 +45,18 @@ export const menuSource = html => {
     `export const PRODUCTS = [\n${PRODUCTS.map(p => JSON.stringify(p)).join(',\n')}\n];\n`;
 };
 
-// Photos in assets/bouquets, found by file name: { 'classic-six': ['classic-six.jpg', 84] } (size in KB).
+// Photos in assets/bouquets, found by file name: { 'classic-six': 'classic-six.jpg' }.
 // "Classic Six.JPG" counts as classic-six too.
 export function photos() {
   const dir = root + 'assets/bouquets/';
   return Object.fromEntries((existsSync(dir) ? readdirSync(dir) : []).filter(f => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort().map(f =>
-    [f.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''), [f, Math.ceil(statSync(dir + f).size / 1024)]]));
+    [f.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''), f]));
 }
 // Puts the photo list into the page ("const PHOTOS = {};" in index.html stays empty).
 export function withPhotos(html, list = photos()) {
   const empty = 'const PHOTOS = {};';
   if (html.split(empty).length !== 2) throw new Error(`Expected exactly one "${empty}" in index.html`);
-  return html.replace(empty, () => `const PHOTOS = ${JSON.stringify(Object.fromEntries(Object.entries(list).map(([id, [f]]) => [id, encodeURIComponent(f)]))).replace(/</g, '\\u003c')};`);
+  return html.replace(empty, () => `const PHOTOS = ${JSON.stringify(Object.fromEntries(Object.entries(list).map(([id, f]) => [id, encodeURIComponent(f)]))).replace(/</g, '\\u003c')};`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -74,7 +74,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     mkdirSync(root + 'public');
     for (const f of PUBLIC_FILES) cpSync(root + f, root + 'public/' + f, { recursive: true });
     writeFileSync(root + 'public/index.html', withPhotos(prerender(html)));
-    writeFileSync(root + 'public/assets/bouquets/photos.json', JSON.stringify(photos()));
     const c = parseCatalog(readFileSync(root + 'index.html', 'utf8'));
     console.log(`Price list: ${c.products.length} bouquets, ${c.stems.length} stems, ${c.areas.length} areas. Site copied to public/.`);
   }

@@ -22,6 +22,12 @@ test('the starting menu is the one in index.html and passes its own checks', () 
   for (const p of start) { assert.deepEqual(M.problems(p, start), [], p.name); assert.equal(p.price, catalog.products.find(x => x.id === p.id).price); }
 });
 
+test('recipes keep their order, even though Firebase mixes it up', () => {
+  const mixed = start.map(p => ({ ...p, r: Object.fromEntries(Object.entries(p.r).reverse()) }));
+  assert.equal(JSON.stringify(M.savedMenu({ products: mixed })), JSON.stringify(start));
+  assert.deepEqual(Object.keys(M.tidy({ id: 'x', r: { euc: 9, 'rose-red': 2, tulip: 5 } }).r), ['tulip', 'rose-red', 'euc']);
+});
+
 test('mistakes are caught before they are saved', () => {
   assert.deepEqual(fields(good), []);
   assert.deepEqual(fields({ ...good, name: '' }), ['name']);
@@ -79,6 +85,6 @@ test('a price that changed while ordering is never charged to a card without ask
 
 test('photos are added to the built page, and only there', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(withPhotos(html, { 'for-amma': ['For Amma.JPG', 90] }).includes('const PHOTOS = {"for-amma":"For%20Amma.JPG"};'));
+  assert.ok(withPhotos(html, { 'for-amma': 'For Amma.JPG' }).includes('const PHOTOS = {"for-amma":"For%20Amma.JPG"};'));
   assert.throws(() => withPhotos('no photos here', {}));
 });

@@ -444,7 +444,6 @@ onAuthStateChanged(auth, user => {
   $('#app').hidden = !user; $('#gate').hidden = !!user; $('#loading').hidden = false; $('#views').hidden = true;
   if (!user) { document.title = 'Dashboard · The Bloom Bar'; gateMsg.textContent = 'Sign in with your Google account to see the orders.'; return; }
   $('#whoEmail').textContent = user.email;
-  menu.start();
   const offMenu = onSnapshot(doc(db, 'menu', 'current'), s => menu.receive(s.exists() ? s.data() : null), menu.refuse);
   const offOrders = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(MAX)), snap => {
     orders = snap.docs.map(d => d.data());

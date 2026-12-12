@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseCatalog, photos, withPhotos } from './build-catalog.mjs';
+import { parseCatalog, withPhotos } from './build-catalog.mjs';
 import { memoryStore, firestoreStore } from '../server/store.mjs';
 import { createOrder, payhereNotify, orderStatus, firebaseConfig, menu } from '../server/handlers.mjs';
 import { MOCK_CONFIG, MOCK_MODULES } from './admin-mock.mjs';
@@ -49,7 +49,6 @@ createServer(async (req, res) => {
     res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer()));
     console.log(req.method, url.pathname, r.status); return;
   }
-  if (url.pathname === '/assets/bouquets/photos.json') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(photos())); return; }
   const file = normalize(join(root, url.pathname === '/' ? 'index.html' : url.pathname.endsWith('/') ? decodeURIComponent(url.pathname) + 'index.html' : decodeURIComponent(url.pathname)));
   const blocked = /[\\/](server|api|scripts|tests|node_modules|public)[\\/]|[\\/]\./.test(file.slice(root.length - 1));
   if (!file.startsWith(normalize(root)) || blocked || !existsSync(file)) { res.writeHead(404); res.end('Not found'); return; }
