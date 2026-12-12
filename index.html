@@ -308,7 +308,7 @@ header,section,footer{position:relative;z-index:1}
 .cardpv .msg.ph{color:#b9a9ab}
 .cardpv .from{font-size:18px;text-align:right}
 .cardpv .brand{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E6DCD3;margin-top:12px;padding-top:8px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#9B2C4B}
-.cardpv .brand b{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:16px;letter-spacing:0;text-transform:none}
+.cardpv .brand img{display:block;height:22px;width:auto}
 .dsoon{font-size:14px;color:var(--soft);margin-top:6px}
 .nb{font-style:italic;color:var(--ink)}
 .legal{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:14px;font-size:14px}
@@ -523,7 +523,7 @@ header,section,footer{position:relative;z-index:1}
         <div class="field"><label for="oEmail">Your email</label><input type="email" id="oEmail" autocomplete="email"></div>
       </div>
       <div class="field"><label for="oAddr">Delivery address</label><textarea id="oAddr" style="min-height:64px"></textarea></div>
-      <div class="field"><label for="oCard">Words for the card</label><textarea id="oCard" style="min-height:72px" maxlength="200" placeholder="We'll write them by hand"></textarea><div class="cardpv" aria-label="Card preview"><div class="to" id="pvTo">Dear you,</div><div class="msg ph" id="pvMsg">Your words will appear here, just as we'll write them.</div><div class="from" id="pvFrom">with love</div><div class="brand"><b>the bloom bar</b><span>Blooms made with love</span></div></div></div>
+      <div class="field"><label for="oCard">Words for the card</label><textarea id="oCard" style="min-height:72px" maxlength="200" placeholder="We'll write them by hand"></textarea><div class="cardpv" aria-label="Card preview"><div class="to" id="pvTo">Dear you,</div><div class="msg ph" id="pvMsg">Your words will appear here, just as we'll write them.</div><div class="from" id="pvFrom">with love</div><div class="brand"><img src="/assets/logo/bloom-bar-dark.svg" alt="The Bloom Bar" width="82" height="22"><span>Blooms made with love</span></div></div></div>
       <div class="field"><label for="oPay">Payment</label><select id="oPay"><option>Cash on delivery</option><option>Bank transfer</option><option>Card payment</option></select><p class="note" style="margin-top:6px">Card payments are made securely with PayHere. We never see your card details.</p></div>
       <div class="sum" id="sum"></div><p class="dsoon" id="dsoon"></p><p class="dsoon" id="dnotice" hidden></p>
       <div class="cta" style="margin-top:18px" id="oActs"></div>
@@ -720,7 +720,7 @@ function bouquet(o, opt = {}) {
   const wrap = `<path d="M${wl} ${wt} L${cx} ${tip} L${wr} ${wt} L${cx + 26} ${wt + 16} L${cx} ${wt + 6} L${cx - 26} ${wt + 16}Z" fill="${wc[0]}"/><path d="M${wl} ${wt} L${cx} ${tip} L${cx - 26} ${wt + 16}Z" fill="${wc[1]}"/><path d="M${wr} ${wt} L${cx} ${tip} L${cx + 26} ${wt + 16}Z" fill="${wc[2]}"/>`;
   const ry = n === 1 ? 194 : 196;
   const ribbon = `<path d="M${cx - 22} ${ry - 4} C${cx - 10} ${ry + 4} ${cx + 10} ${ry + 4} ${cx + 22} ${ry - 4}" stroke="${rib}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${cx} ${ry + 1} C${cx - 10} ${ry + 14} ${cx - 14} ${ry + 24} ${cx - 16} ${ry + 32} M${cx} ${ry + 1} C${cx + 8} ${ry + 16} ${cx + 14} ${ry + 24} ${cx + 18} ${ry + 32}" stroke="${rib}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
-  const tag = opt.tag ? `<g transform="translate(118 200) rotate(-10)"><path d="M-14 -4 L0 2" stroke="#9B2C4B" stroke-width="1"/><rect x="0" y="-6" width="64" height="26" rx="3" fill="#FFFDF9" stroke="#E6DCD3"/><circle cx="6" cy="7" r="2" fill="#E6DCD3"/><text x="36" y="7" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="600" font-size="10" fill="#9B2C4B">the bloom bar</text><text x="36" y="15" text-anchor="middle" font-family="Jost,sans-serif" font-size="3.6" letter-spacing=".35" fill="#2E2A2B">BLOOMS MADE WITH LOVE</text></g>` : '';
+  const tag = opt.tag ? `<g transform="translate(118 200) rotate(-10)"><path d="M-14 -4 L0 2" stroke="#9B2C4B" stroke-width="1"/><rect x="0" y="-6" width="64" height="26" rx="3" fill="#FFFDF9" stroke="#E6DCD3"/><circle cx="6" cy="7" r="2" fill="#E6DCD3"/><image href="/assets/logo/bloom-bar-dark.svg" x="13" y="-4.3" width="46" height="12.4"/><text x="36" y="15" text-anchor="middle" font-family="Jost,sans-serif" font-size="3.6" letter-spacing=".35" fill="#2E2A2B">BLOOMS MADE WITH LOVE</text></g>` : '';
   return `<svg viewBox="0 0 200 244" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="100" cy="236" rx="${n === 1 ? 22 : 48}" ry="5" fill="#2E2A2B" opacity=".08"/><g class="${opt.sway ? 'sway' : ''}">${back}${stems}${back2}${leaves}${gyp}${extra}${fl}${wrap}${ribbon}</g>${tag}</svg>`;
 }
 

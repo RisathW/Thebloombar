@@ -30,6 +30,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Jost,system-ui
 a{color:var(--rose);text-underline-offset:4px}
 .top{background:var(--rose);color:#FBF6F0;padding:18px max(6vw,20px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .top a{color:#FBF6F0;text-decoration:none;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px}
+.top img{display:block;height:46px;width:auto}
+@media(max-width:600px){.top img{height:38px}}
 .top .back{font-family:Jost,sans-serif;font-size:15px;text-decoration:underline;text-underline-offset:5px}
 main{max-width:760px;margin:0 auto;padding:56px max(6vw,20px) 80px}
 .label{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--rose);font-weight:500}
@@ -48,7 +50,7 @@ footer a{color:var(--ink)}
 </style>
 </head>
 <body>
-<header class="top"><a href="/">the bloom bar</a><a class="back" href="/">Back to the shop</a></header>
+<header class="top"><a href="/"><img src="/assets/logo/bloom-bar-light.svg" alt="The Bloom Bar" width="172" height="46"></a><a class="back" href="/">Back to the shop</a></header>
 <main>
 <!-- DRAFT for Ramudi & Visith to approve before going live (developer brief, section F). -->
 <p class="label"><span class="sun" aria-hidden="true"></span>Terms</p>
