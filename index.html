@@ -468,7 +468,7 @@ const CONTACT = {
   phone: '070 517 2767',
   instagram: 'thebloombarlk',     // handle without @
   facebook: '',
-  email: ''
+  email: 'bloombar.lk@gmail.com'
 };
 const CUTOFF_HOUR = 14; // same-day delivery cutoff, Colombo time (24h). 14 = 2 PM
 const MUSIC_URL = ''; // optional: a royalty-free .mp3 you own, placed beside the page. Empty = a soft generated chime.
@@ -788,7 +788,7 @@ $('#reelRow').innerHTML = REELS.map(([t, s, a, b], i) => `<div class="reel"><svg
 
 /* ===== FAQ & contact ===== */
 $('#faq').innerHTML = FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
-const C = [['WhatsApp', CONTACT.whatsapp && '0' + CONTACT.whatsapp.slice(2).replace(/(\d{2})(\d{3})(\d{4})/, '$1 $2 $3'), CONTACT.whatsapp && 'https://wa.me/' + CONTACT.whatsapp], ['Phone', CONTACT.phone, CONTACT.phone && 'tel:+94' + CONTACT.phone.replace(/\D/g, '').replace(/^0/, '')], ['Instagram', CONTACT.instagram && '@' + CONTACT.instagram, CONTACT.instagram && 'https://instagram.com/' + CONTACT.instagram], ['Facebook', CONTACT.facebook], ['Email', CONTACT.email]].filter(c => c[1]);
+const C = [['WhatsApp', CONTACT.whatsapp && '0' + CONTACT.whatsapp.slice(2).replace(/(\d{2})(\d{3})(\d{4})/, '$1 $2 $3'), CONTACT.whatsapp && 'https://wa.me/' + CONTACT.whatsapp], ['Phone', CONTACT.phone, CONTACT.phone && 'tel:+94' + CONTACT.phone.replace(/\D/g, '').replace(/^0/, '')], ['Instagram', CONTACT.instagram && '@' + CONTACT.instagram, CONTACT.instagram && 'https://instagram.com/' + CONTACT.instagram], ['Facebook', CONTACT.facebook], ['Email', CONTACT.email, CONTACT.email && 'mailto:' + CONTACT.email]].filter(c => c[1]);
 $('#clist').innerHTML = C.map(([k, v, h]) => `<div><span>${k}</span>${h ? `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(v)}</a>` : `<b style="font-weight:500">${esc(v)}</b>`}</div>`).join('') + `<div><span>Our shop</span><b style="font-weight:500">Matara, opening soon</b></div>` + (CONTACT.whatsapp ? '' : `<p class="note" style="margin-top:14px">Our WhatsApp number will appear here soon.</p>`);
 
 /* ===== same-day countdown ===== */
