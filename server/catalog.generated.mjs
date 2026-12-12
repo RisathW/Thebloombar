@@ -2,44 +2,130 @@
 export default {
   "products": [
     {
-      "id": "single",
-      "name": "A single red rose",
-      "price": 300
+      "id": "one-rose",
+      "name": "One Rose",
+      "price": 750,
+      "notice": 0
     },
     {
-      "id": "trio",
-      "name": "Rose trio",
-      "price": 1200
+      "id": "classic-six",
+      "name": "Classic Six",
+      "price": 3500,
+      "notice": 0
     },
     {
-      "id": "dozen",
-      "name": "A dozen red roses",
-      "price": 4200
+      "id": "forever-yours",
+      "name": "Forever Yours",
+      "price": 6500,
+      "notice": 0
     },
     {
-      "id": "grand",
-      "name": "The Grand 24",
-      "price": 7900
+      "id": "keepsake-box",
+      "name": "Rose Keepsake Box",
+      "price": 7500,
+      "notice": 0
     },
     {
-      "id": "blush",
-      "name": "Blush & cream",
-      "price": 3500
+      "id": "blush-promise",
+      "name": "Blush Promise",
+      "price": 3500,
+      "notice": 0
     },
     {
-      "id": "sun",
-      "name": "Little sunshine",
-      "price": 2800
+      "id": "little-sorry",
+      "name": "Little Sorry",
+      "price": 2000,
+      "notice": 0
     },
     {
-      "id": "joy",
-      "name": "Happy day",
-      "price": 3900
-    },
-    {
-      "id": "amma",
+      "id": "for-amma",
       "name": "For Amma",
-      "price": 3800
+      "price": 3000,
+      "notice": 0
+    },
+    {
+      "id": "pure-grace",
+      "name": "Pure Grace",
+      "price": 4500,
+      "notice": 0
+    },
+    {
+      "id": "welcome-home",
+      "name": "Welcome Home",
+      "price": 4500,
+      "notice": 0
+    },
+    {
+      "id": "hello-little-one",
+      "name": "Hello Little One",
+      "price": 4000,
+      "notice": 0
+    },
+    {
+      "id": "happy-heart",
+      "name": "Happy Heart",
+      "price": 2500,
+      "notice": 0
+    },
+    {
+      "id": "sunshine-hug",
+      "name": "Sunshine Hug",
+      "price": 3000,
+      "notice": 0
+    },
+    {
+      "id": "little-cheers",
+      "name": "Little Cheers",
+      "price": 3000,
+      "notice": 0
+    },
+    {
+      "id": "tiny-hooray",
+      "name": "Tiny Hooray",
+      "price": 1500,
+      "notice": 0
+    },
+    {
+      "id": "proud-of-you",
+      "name": "Proud of You",
+      "price": 3500,
+      "notice": 0
+    },
+    {
+      "id": "graduation-glow",
+      "name": "Graduation Glow",
+      "price": 4500,
+      "notice": 0
+    },
+    {
+      "id": "grand-success",
+      "name": "Grand Success",
+      "price": 8000,
+      "notice": 1
+    },
+    {
+      "id": "orchid-garland",
+      "name": "Orchid Garland",
+      "price": 3500,
+      "notice": 0
+    },
+    {
+      "id": "orchid-muse",
+      "name": "Orchid Muse",
+      "price": 5000,
+      "notice": 0
+    },
+    {
+      "id": "island-love",
+      "name": "Island Love",
+      "price": 4500,
+      "notice": 0
+    },
+    {
+      "id": "tulip-dream",
+      "name": "Tulip Dream",
+      "price": 8000,
+      "notice": 3
     }
   ],
   "stems": [

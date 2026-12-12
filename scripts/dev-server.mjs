@@ -1,4 +1,4 @@
-// Local test server: serves the site and the /api routes, with orders kept in memory.
+// Local test server: serves the site, the admin panel and the /api routes.
 // Usage: node scripts/dev-server.mjs   (reads .env if present, port 8888)
 // PayHere cannot reach localhost, so notify_url only works on the deployed site or through a tunnel.
 import { createServer } from 'node:http';
@@ -6,23 +6,32 @@ import { readFileSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCatalog } from './build-catalog.mjs';
-import { memoryStore, redisStore } from '../server/store.mjs';
-import { createOrder, payhereNotify, orderStatus, listOrders } from '../server/handlers.mjs';
+import { memoryStore, firestoreStore } from '../server/store.mjs';
+import { createOrder, payhereNotify, orderStatus, firebaseConfig } from '../server/handlers.mjs';
+import { MOCK_CONFIG, MOCK_MODULES } from './admin-mock.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 if (existsSync(root + '.env')) for (const line of readFileSync(root + '.env', 'utf8').split(/\r?\n/)) {
   const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/); if (m && !(m[1] in process.env)) process.env[m[1]] = m[2];
 }
-// Uses your Upstash database if .env has KV_REST_API_URL, otherwise keeps orders in memory.
+// Uses your Firestore if .env has FIREBASE_SERVICE_ACCOUNT, otherwise keeps orders in memory.
 const mem = memoryStore();
-const store = () => (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL) ? redisStore(process.env) : mem;
+const store = () => process.env.FIREBASE_SERVICE_ACCOUNT ? firestoreStore(process.env) : mem;
 const ctx = () => ({ env: process.env, store, catalog: parseCatalog(readFileSync(root + 'index.html', 'utf8')) });
 const PORT = Number(process.env.PORT) || 8888;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css' };
-const ROUTES = { '/api/order': createOrder, '/api/payhere-notify': payhereNotify, '/api/order-status': orderStatus, '/api/orders': listOrders };
+const MOCK = process.env.ADMIN_MOCK === '1';
+if (MOCK) process.env.FIREBASE_WEB_CONFIG ||= JSON.stringify(MOCK_CONFIG);
+const ROUTES = { '/api/order': createOrder, '/api/payhere-notify': payhereNotify, '/api/order-status': orderStatus, '/api/firebase-config': firebaseConfig };
 
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
+  if (MOCK && url.pathname.startsWith('/__mock/')) { // admin panel try-out only
+    const name = url.pathname.slice(8);
+    if (MOCK_MODULES[name]) { res.writeHead(200, { 'content-type': 'text/javascript' }); res.end(MOCK_MODULES[name]); return; }
+    if (name === 'orders') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify((await mem.all()).sort((a, b) => b.createdAt.localeCompare(a.createdAt)))); return; }
+    if (name.startsWith('orders/')) { const chunks = []; for await (const c of req) chunks.push(c); await mem.update(name.slice(7), JSON.parse(Buffer.concat(chunks))); res.end('ok'); return; }
+  }
   const route = ROUTES[url.pathname];
   if (route) {
     const chunks = []; for await (const c of req) chunks.push(c);
@@ -31,8 +40,10 @@ createServer(async (req, res) => {
     res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer()));
     console.log(req.method, url.pathname, r.status); return;
   }
-  const file = normalize(join(root, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname)));
+  const file = normalize(join(root, url.pathname === '/' ? 'index.html' : url.pathname.endsWith('/') ? decodeURIComponent(url.pathname) + 'index.html' : decodeURIComponent(url.pathname)));
   const blocked = /[\\/](server|api|scripts|tests|node_modules|public)[\\/]|[\\/]\.env/.test(file.slice(root.length - 1));
   if (!file.startsWith(normalize(root)) || blocked || !existsSync(file)) { res.writeHead(404); res.end('Not found'); return; }
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(readFileSync(file));
+  let out = readFileSync(file);
+  if (MOCK && file.endsWith(normalize('admin/index.html'))) out = String(out).replaceAll('https://www.gstatic.com/firebasejs/${V}/', '/__mock/');
+  res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(out);
 }).listen(PORT, () => console.log(`Bloom Bar test server: http://localhost:${PORT}  (PayHere ${process.env.PAYHERE_MERCHANT_ID ? 'merchant ' + process.env.PAYHERE_MERCHANT_ID : 'NOT set up: add .env'})`));

@@ -1,16 +1,17 @@
 // The logic behind each /api route, written with standard Request/Response so it runs on
-// Vercel, Cloudflare or the local test server. ctx = { env, store: () => store, catalog }.
-import { cfg, json } from './config.mjs';
+// Cloudflare Pages Functions or the local test server. ctx = { env, store: () => store, catalog }.
+import { cfg, webConfig, json } from './config.mjs';
 import { priceOrder, OrderError } from './pricing.mjs';
 import { newOrderId } from './store.mjs';
-import { CHECKOUT_URL, amountStr, checkoutHash, notifySig, sameSig, safeEqual, STATUS } from './payhere.mjs';
+import { CHECKOUT_URL, amountStr, checkoutHash, notifySig, sameSig, STATUS } from './payhere.mjs';
 
 const safely = fn => async (req, ctx) => {
   try { return await fn(req, ctx); }
   catch (e) { console.error(e); return json({ error: 'Something went wrong on our side. Please try again, or send your order on WhatsApp.' }, 500); }
 };
 
-// POST /api/order : save the order, and for card payments return the PayHere form fields.
+// POST /api/order : save the order (every payment method), and for card payments
+// return the PayHere form fields.
 export const createOrder = safely(async (req, { env, store, catalog }) => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   let body;
@@ -25,7 +26,12 @@ export const createOrder = safely(async (req, { env, store, catalog }) => {
   catch (e) { if (e instanceof OrderError) return json({ error: e.message }, 400); throw e; }
 
   const id = newOrderId();
-  await store().put({ id, createdAt: new Date().toISOString(), status: o.pay === 'card' ? 'awaiting_payment' : 'new', ...o });
+  await store().create({
+    id, createdAt: new Date().toISOString(),
+    status: o.pay === 'card' ? 'awaiting_payment' : 'unpaid', // payment, set by PayHere
+    stage: 'new',                                              // delivery, set in the admin panel
+    ...o
+  });
 
   if (o.pay !== 'card') return json({ id, total: o.total });
 
@@ -81,13 +87,14 @@ export const payhereNotify = safely(async (req, { env, store }) => {
   // Never move a paid order back to pending or failed because of a late or repeated call.
   if (order.status === 'paid' && status !== 'chargedback') return new Response('OK');
 
-  order.status = status;
-  order.payment = {
-    paymentId: get('payment_id'), method: get('method'), statusCode: get('status_code'),
-    message: get('status_message'), amount: get('payhere_amount'), currency: get('payhere_currency'),
-    card: get('card_no'), at: new Date().toISOString()
-  };
-  await s.put(order);
+  await s.update(orderId, {
+    status,
+    payment: {
+      paymentId: get('payment_id'), method: get('method'), statusCode: get('status_code'),
+      message: get('status_message'), amount: get('payhere_amount'), currency: get('payhere_currency'),
+      card: get('card_no'), at: new Date().toISOString()
+    }
+  });
   return new Response('OK');
 });
 
@@ -100,10 +107,8 @@ export const orderStatus = safely(async (req, { store }) => {
   return json({ id, status: order.status, total: order.total });
 });
 
-// GET /api/orders with header "Authorization: Bearer <ADMIN_KEY>" (or ?key=) : latest orders, newest first.
-export const listOrders = safely(async (req, { env, store }) => {
-  const c = cfg(env);
-  const given = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '') || new URL(req.url).searchParams.get('key') || '';
-  if (!c.adminKey || !safeEqual(given, c.adminKey)) return json({ error: 'Not found' }, 404);
-  return json(await store().list());
+// GET /api/firebase-config : the public Firebase web settings for the admin panel.
+export const firebaseConfig = safely(async (req, { env }) => {
+  const c = webConfig(env);
+  return c ? json(c) : json({ error: 'FIREBASE_WEB_CONFIG is not set' }, 404);
 });

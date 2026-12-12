@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Orders · The Bloom Bar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF6F0;--card:#fff;--ink:#2E2A2B;--soft:#6B6163;--line:#E6DCD3;--rose:#9B2C4B;--deep:#7A1F39;--blush:#F6D9DF;--sage:#5E7D63;--sun:#E8A922}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;margin:0;line-height:1.1}
+button,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--rose);color:#FBF6F0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(4vw,16px);flex-wrap:wrap}
+.top h1{font-size:28px}.top h1 small{font-family:Jost,sans-serif;font-size:13px;letter-spacing:.25em;text-transform:uppercase;margin-left:12px;opacity:.85}
+.who{display:flex;align-items:center;gap:14px;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:999px;border:1px solid var(--rose);background:var(--rose);color:#fff;font-weight:500;cursor:pointer;text-decoration:none}
+.btn.line{background:transparent;color:inherit;border-color:currentColor}
+.btn:disabled{opacity:.45;cursor:default}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 80px}
+.gate{max-width:440px;margin:12vh auto;text-align:center;padding:0 20px}
+.gate h2{font-size:44px}.gate p{color:var(--soft);margin:14px 0 28px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.chip{min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip b{font-weight:500;margin-left:6px;opacity:.8}
+.stats{margin-left:auto;font-size:14px;color:var(--soft)}
+.list{display:grid;gap:16px}
+.order{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px}
+.order.fresh{box-shadow:0 0 0 2px var(--sun)}
+.head{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:8px}
+.oid{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;letter-spacing:.02em}
+.when{color:var(--soft);font-size:14px}
+.total{margin-left:auto;font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600}
+.badge{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--ink);font-weight:500}
+.badge.paid{background:#DDE8DF;color:#2F4F35}.badge.wait{background:#FBEBC8;color:#6B4A0B}.badge.bad{background:var(--blush);color:var(--deep)}
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 14px;font-size:15px}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+dd a{color:var(--rose);text-underline-offset:3px}
+.card{font-family:"Cormorant Garamond",serif;font-size:19px;font-style:italic}
+ul.items{margin:0;padding-left:18px}
+.side{display:flex;flex-direction:column;gap:10px;align-items:stretch;min-width:210px}
+.side label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.side select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+.side .note{font-size:12px;color:var(--soft)}
+.empty{color:var(--soft);text-align:center;padding:60px 0}
+.msg{background:var(--blush);color:var(--deep);border-radius:14px;padding:14px 18px;margin-bottom:20px}
+@media(max-width:720px){.order{grid-template-columns:minmax(0,1fr)}.side{min-width:0}dl{grid-template-columns:96px minmax(0,1fr)}.stats{margin-left:0;flex-basis:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>the bloom bar <small>Orders</small></h1>
+  <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn line" type="button" id="signOut">Sign out</button></div>
+</header>
+
+<section class="gate" id="gate">
+  <h2>Welcome back</h2>
+  <p id="gateMsg">Sign in with your Google account to see the orders.</p>
+  <button class="btn" type="button" id="signIn" disabled>Sign in with Google</button>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <div class="msg" id="err" hidden></div>
+  <div class="bar" id="filters"></div>
+  <div class="list" id="list"></div>
+</main>
+
+<script type="module">
+const V = '13.5.0';
+const gateMsg = document.getElementById('gateMsg');
+let cfg = null;
+try { const r = await fetch('/api/firebase-config', { cache: 'no-store' }); if (r.ok) cfg = await r.json(); } catch {}
+if (!cfg) gateMsg.textContent = 'The admin panel is not connected to Firebase yet (FIREBASE_WEB_CONFIG is missing).';
+else { gateMsg.textContent = 'Loading…'; await start(cfg); }
+
+async function start(cfg) {
+const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, updateDoc } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lkr = n => 'LKR ' + Math.round(n || 0).toLocaleString('en-LK');
+const STAGES = [['new', 'New'], ['confirmed', 'Confirmed'], ['out_for_delivery', 'Out for delivery'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
+const stageName = k => (STAGES.find(s => s[0] === k) || STAGES[0])[1];
+const when = iso => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Colombo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+const dayName = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '-';
+const waNumber = p => { const d = String(p || '').replace(/\D/g, ''); return d.startsWith('94') ? d : d.startsWith('0') ? '94' + d.slice(1) : d; };
+
+function payBadge(o) {
+  if (o.pay !== 'card') return `<span class="badge wait">${esc(o.payLabel || o.pay)}</span>`;
+  const m = { paid: ['paid', 'Paid by card'], awaiting_payment: ['wait', 'Card: not paid yet'], pending: ['wait', 'Card: pending'],
+    cancelled: ['bad', 'Card: cancelled'], failed: ['bad', 'Card: failed'], chargedback: ['bad', 'Card: charged back'], amount_mismatch: ['bad', 'Card: wrong amount'] }[o.status] || ['bad', o.status];
+  return `<span class="badge ${m[0]}">${esc(m[1])}</span>`;
+}
+
+const app = initializeApp(cfg);
+const auth = getAuth(app), db = getFirestore(app);
+const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: 'select_account' });
+$('#signIn').disabled = false;
+$('#signIn').onclick = () => signInWithPopup(auth, provider).catch(e => { $('#gateMsg').textContent = 'Sign in did not finish: ' + e.code; });
+$('#signOut').onclick = () => signOut(auth);
+
+let orders = [], filter = 'open', unsub = null, seen = null;
+const FILTERS = [['open', 'To do', o => !['delivered', 'cancelled'].includes(o.stage) && !(o.pay === 'card' && o.status !== 'paid')],
+  ...STAGES.map(([k, l]) => [k, l, o => (o.stage || 'new') === k]),
+  ['unpaid', 'Card not paid', o => o.pay === 'card' && o.status !== 'paid'], ['all', 'All', () => true]];
+
+function render() {
+  $('#filters').innerHTML = FILTERS.map(([k, l, f]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === filter}">${l}<b>${orders.filter(f).length}</b></button>`).join('')
+    + `<span class="stats">${orders.length} orders · ${lkr(orders.filter(o => o.pay !== 'card' || o.status === 'paid').filter(o => o.stage !== 'cancelled').reduce((s, o) => s + o.total, 0))} in orders</span>`;
+  const f = FILTERS.find(x => x[0] === filter)[2];
+  const list = orders.filter(f);
+  $('#list').innerHTML = list.length ? list.map(o => `
+  <article class="order${seen && !seen.has(o.id) ? ' fresh' : ''}">
+    <div class="head"><span class="oid">${esc(o.id)}</span><span class="when">${esc(when(o.createdAt))}</span>${payBadge(o)}<span class="total">${lkr(o.total)}</span></div>
+    <dl>
+      <dt>Deliver</dt><dd><b>${esc(dayName(o.date))}</b>, ${esc(o.time)} · ${esc(o.area)}${o.fee ? ` (${lkr(o.fee)})` : ''}</dd>
+      <dt>For</dt><dd>${esc(o.to || '-')}</dd>
+      <dt>Address</dt><dd>${esc(o.addr || (o.district === 'Collect' ? 'Collecting from us' : '-'))}</dd>
+      <dt>From</dt><dd>${esc(o.from || '-')}${o.phone ? ` · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>` : ''}${o.email ? ` · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ''}</dd>
+      ${o.card ? `<dt>Card</dt><dd class="card">“${esc(o.card)}”</dd>` : ''}
+      <dt>Flowers</dt><dd><ul class="items">${(o.lines || []).map(l => `<li>${esc(l.q)} × ${esc(l.name)} <span class="when">${lkr(l.total)}</span></li>`).join('')}</ul></dd>
+      ${o.payment && o.payment.paymentId ? `<dt>PayHere</dt><dd class="when">Payment ${esc(o.payment.paymentId)} · ${esc(o.payment.method)} ${esc(o.payment.card || '')}</dd>` : ''}
+    </dl>
+    <div class="side">
+      <label for="st-${esc(o.id)}">Stage</label>
+      <select id="st-${esc(o.id)}" data-id="${esc(o.id)}">${STAGES.map(([k, l]) => `<option value="${k}"${(o.stage || 'new') === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      ${o.stageBy ? `<span class="note">${esc(stageName(o.stage))} by ${esc(o.stageBy)}, ${esc(when(o.stageAt))}</span>` : ''}
+      ${o.phone ? `<a class="btn line" target="_blank" rel="noopener" href="https://wa.me/${waNumber(o.phone)}?text=${encodeURIComponent(`Ayubowan ${o.from || ''}! This is The Bloom Bar about your order ${o.id}.`)}">WhatsApp customer</a>` : ''}
+    </div>
+  </article>`).join('') : `<p class="empty">Nothing here right now.</p>`;
+}
+
+$('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
+$('#list').addEventListener('change', async e => {
+  const s = e.target.closest('select[data-id]'); if (!s) return;
+  s.disabled = true;
+  try { await updateDoc(doc(db, 'orders', s.dataset.id), { stage: s.value, stageAt: new Date().toISOString(), stageBy: auth.currentUser.email }); }
+  catch (err) { showErr('Could not save that change: ' + err.code); render(); }
+});
+const showErr = m => { $('#err').hidden = false; $('#err').textContent = m; };
+
+onAuthStateChanged(auth, user => {
+  if (unsub) { unsub(); unsub = null; }
+  $('#who').hidden = !user; $('#app').hidden = !user; $('#gate').hidden = !!user;
+  if (!user) { orders = []; seen = null; $('#gateMsg').textContent = 'Sign in with your Google account to see the orders.'; return; }
+  $('#whoEmail').textContent = user.email; $('#err').hidden = true;
+  unsub = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(300)), snap => {
+    orders = snap.docs.map(d => d.data());
+    render();
+    seen = new Set(orders.map(o => o.id)); // later arrivals get a gold outline
+  }, err => {
+    $('#app').hidden = true; $('#gate').hidden = false;
+    $('#gateMsg').textContent = err.code === 'permission-denied'
+      ? `${user.email} is not on the admin list. Ask the owner to add it in Firebase (Firestore > admins).`
+      : 'Could not load orders: ' + err.code;
+  });
+});
+}
+</script>
+</body>
+</html>

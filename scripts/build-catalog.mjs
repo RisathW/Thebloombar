@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const START = '/* ===== Edit these to update the site ===== */';
 const END = '/* ===== helpers ===== */';
 const CATALOG_FILE = root + 'server/catalog.generated.mjs';
-const PUBLIC_FILES = ['index.html', 'thank-you.html', 'assets'];
+const PUBLIC_FILES = ['index.html', 'thank-you.html', 'privacy.html', 'refunds.html', 'terms.html', 'assets', 'admin', '_headers'];
 
 export function parseCatalog(html) {
   const a = html.indexOf(START), b = html.indexOf(END, a);
@@ -21,7 +21,7 @@ export function parseCatalog(html) {
   const read = new Function(`${block}\nreturn {ROSE, WRAPFEE, AREAS, PRODUCTS, STEMS, TOUCHES, MAX_STEMS};`);
   const c = read();
   return {
-    products: c.PRODUCTS.map(p => ({ id: p.id, name: p.name, price: p.price })),
+    products: c.PRODUCTS.map(p => ({ id: p.id, name: p.name, price: p.price, notice: p.notice || 0 })),
     stems: c.STEMS.map(([id, name, , , price]) => ({ id, name, price })),
     touches: c.TOUCHES.map(([id, name, , price]) => ({ id, name, price })),
     wrapFee: c.WRAPFEE,

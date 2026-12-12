@@ -15,6 +15,9 @@ const qty = v => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n >
 export const colomboToday = (now = new Date()) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 
+// '2026-12-12' + 3 days -> '2026-12-15'
+export const addDays = (ymd, n) => new Date(Date.parse(ymd + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+
 function priceMix(cat, it) {
   const stems = it.stems && typeof it.stems === 'object' ? it.stems : {};
   let n = 0, sum = 0; const parts = [];
@@ -67,6 +70,12 @@ export function priceOrder(cat, body, now = new Date()) {
   const date = text(body.date, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) throw new OrderError('Please choose a delivery date.');
   if (date < colomboToday(now)) throw new OrderError('Please choose a date from today onwards.');
+  // Some bouquets need days of notice (pre-orders); the earliest date follows the longest one.
+  const notice = Math.max(0, ...items.map(it => it.kind === 'product' ? (cat.products.find(x => x.id === it.id).notice || 0) : 0));
+  if (notice && date < addDays(colomboToday(now), notice)) {
+    const p = cat.products.find(x => x.notice === notice && items.some(it => it.id === x.id));
+    throw new OrderError(`${p.name} needs ${notice} day${notice > 1 ? 's' : ''}' notice. Please choose ${addDays(colomboToday(now), notice)} or later.`);
+  }
   const time = TIMES.includes(body.time) ? body.time : null;
   if (!time) throw new OrderError('Please choose a delivery time.');
 
