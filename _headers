@@ -4,3 +4,8 @@
   Referrer-Policy: same-origin
 /thank-you.html
   X-Robots-Tag: noindex
+# Only thebloombar.lk should appear in Google, not the pages.dev copies.
+https://thebloombar.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.thebloombar.pages.dev/*
+  X-Robots-Tag: noindex

@@ -2,16 +2,18 @@
 //  1. Copies the price list out of index.html (the "Edit these to update the site" block)
 //     into server/catalog.generated.mjs, so the server prices orders from the same numbers
 //     the page shows.
-//  2. Copies the public files (pages + assets) into public/, the folder the host serves.
+//  2. Copies the public files (pages + assets) into public/, the folder the host serves,
+//     and writes the shop's text into the home page for search engines (scripts/seo.mjs).
 // "node scripts/build-catalog.mjs --check" only checks that the price file is up to date.
 import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, cpSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { prerender } from './seo.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const START = '/* ===== Edit these to update the site ===== */';
 const END = '/* ===== helpers ===== */';
 const CATALOG_FILE = root + 'server/catalog.generated.mjs';
-const PUBLIC_FILES = ['index.html', 'thank-you.html', 'privacy.html', 'refunds.html', 'terms.html', 'assets', 'admin', '_headers'];
+const PUBLIC_FILES = ['index.html', 'thank-you.html', 'privacy.html', 'refunds.html', 'terms.html', '404.html', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'assets', 'admin', '_headers'];
 
 export function parseCatalog(html) {
   const a = html.indexOf(START), b = html.indexOf(END, a);
@@ -45,6 +47,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     rmSync(root + 'public', { recursive: true, force: true });
     mkdirSync(root + 'public');
     for (const f of PUBLIC_FILES) cpSync(root + f, root + 'public/' + f, { recursive: true });
+    writeFileSync(root + 'public/index.html', prerender(readFileSync(root + 'index.html', 'utf8')));
     const c = parseCatalog(readFileSync(root + 'index.html', 'utf8'));
     console.log(`Price list: ${c.products.length} bouquets, ${c.stems.length} stems, ${c.areas.length} areas. Site copied to public/.`);
   }
