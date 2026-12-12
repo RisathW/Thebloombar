@@ -6,6 +6,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCatalog, withPhotos } from './build-catalog.mjs';
+import { fillHeaders, headersFor } from './headers.mjs';
 import { memoryStore, firestoreStore } from '../server/store.mjs';
 import { createOrder, payhereNotify, orderStatus, firebaseConfig, menu } from '../server/handlers.mjs';
 import { MOCK_CONFIG, MOCK_MODULES } from './admin-mock.mjs';
@@ -59,5 +60,8 @@ createServer(async (req, res) => {
   let out = readFileSync(file);
   if (file === normalize(root + 'index.html')) out = withPhotos(String(out));
   if (MOCK && file.endsWith(normalize('admin/index.html'))) out = String(out).replaceAll('https://www.gstatic.com/firebasejs/${V}/', '/__mock/');
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(out);
+  // The same security headers as on Cloudflare, so a blocked script shows up here first.
+  const page = file.endsWith('.html') ? [String(out)] : [];
+  const extra = headersFor(fillHeaders(readFileSync(root + '_headers', 'utf8'), { site: page, admin: page }), url.pathname);
+  res.writeHead(200, { ...extra, 'content-type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(out);
 }).listen(PORT, () => console.log(`Bloom Bar test server: http://localhost:${PORT}  (PayHere ${process.env.PAYHERE_MERCHANT_ID ? 'merchant ' + process.env.PAYHERE_MERCHANT_ID : 'NOT set up: add .env'})`));

@@ -7,6 +7,7 @@
 // "node scripts/build-catalog.mjs --check" only checks that the price file is up to date.
 import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, cpSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { fillHeaders, securityTxt } from './headers.mjs';
 import { prerender } from './seo.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -74,6 +75,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     mkdirSync(root + 'public');
     for (const f of PUBLIC_FILES) cpSync(root + f, root + 'public/' + f, { recursive: true });
     writeFileSync(root + 'public/index.html', withPhotos(prerender(html)));
+    const page = f => readFileSync(root + 'public/' + f, 'utf8');
+    writeFileSync(root + 'public/_headers', fillHeaders(page('_headers'), { site: PUBLIC_FILES.filter(f => f.endsWith('.html')).map(page), admin: [page('admin/index.html')] }));
+    mkdirSync(root + 'public/.well-known');
+    writeFileSync(root + 'public/.well-known/security.txt', securityTxt());
     const c = parseCatalog(readFileSync(root + 'index.html', 'utf8'));
     console.log(`Price list: ${c.products.length} bouquets, ${c.stems.length} stems, ${c.areas.length} areas. Site copied to public/.`);
   }
