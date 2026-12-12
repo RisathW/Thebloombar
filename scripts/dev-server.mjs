@@ -9,6 +9,7 @@ import { parseCatalog } from './build-catalog.mjs';
 import { memoryStore, firestoreStore } from '../server/store.mjs';
 import { createOrder, payhereNotify, orderStatus, firebaseConfig } from '../server/handlers.mjs';
 import { MOCK_CONFIG, MOCK_MODULES } from './admin-mock.mjs';
+import { demoOrders } from './demo-orders.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 if (existsSync(root + '.env')) for (const line of readFileSync(root + '.env', 'utf8').split(/\r?\n/)) {
@@ -16,12 +17,16 @@ if (existsSync(root + '.env')) for (const line of readFileSync(root + '.env', 'u
 }
 // Uses your Firestore if .env has FIREBASE_SERVICE_ACCOUNT, otherwise keeps orders in memory.
 const mem = memoryStore();
-const store = () => process.env.FIREBASE_SERVICE_ACCOUNT ? firestoreStore(process.env) : mem;
+// Demo mode always uses memory, so made-up orders never reach your real Firebase.
+const MOCK = process.env.ADMIN_MOCK === '1' || process.argv.includes('--demo');
+const store = () => !MOCK && process.env.FIREBASE_SERVICE_ACCOUNT ? firestoreStore(process.env) : mem;
 const ctx = () => ({ env: process.env, store, catalog: parseCatalog(readFileSync(root + 'index.html', 'utf8')) });
 const PORT = Number(process.env.PORT) || 8888;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css' };
-const MOCK = process.env.ADMIN_MOCK === '1';
-if (MOCK) process.env.FIREBASE_WEB_CONFIG ||= JSON.stringify(MOCK_CONFIG);
+if (MOCK) {
+  process.env.FIREBASE_WEB_CONFIG = JSON.stringify(MOCK_CONFIG);
+  for (const o of demoOrders(parseCatalog(readFileSync(root + 'index.html', 'utf8')))) await mem.create(o);
+}
 const ROUTES = { '/api/order': createOrder, '/api/payhere-notify': payhereNotify, '/api/order-status': orderStatus, '/api/firebase-config': firebaseConfig };
 
 createServer(async (req, res) => {
@@ -41,7 +46,7 @@ createServer(async (req, res) => {
     console.log(req.method, url.pathname, r.status); return;
   }
   const file = normalize(join(root, url.pathname === '/' ? 'index.html' : url.pathname.endsWith('/') ? decodeURIComponent(url.pathname) + 'index.html' : decodeURIComponent(url.pathname)));
-  const blocked = /[\\/](server|api|scripts|tests|node_modules|public)[\\/]|[\\/]\.env/.test(file.slice(root.length - 1));
+  const blocked = /[\\/](server|api|scripts|tests|node_modules|public)[\\/]|[\\/]\./.test(file.slice(root.length - 1));
   if (!file.startsWith(normalize(root)) || blocked || !existsSync(file)) { res.writeHead(404); res.end('Not found'); return; }
   if (statSync(file).isDirectory()) { // /admin -> /admin/, as Cloudflare does
     if (url.pathname.endsWith('/') || !existsSync(join(file, 'index.html'))) { res.writeHead(404); res.end('Not found'); return; }

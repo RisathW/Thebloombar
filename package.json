@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node scripts/build-catalog.mjs",
     "dev": "node scripts/dev-server.mjs",
+    "admin:demo": "node scripts/dev-server.mjs --demo",
     "test": "node scripts/build-catalog.mjs --check && node --test tests/*.test.mjs"
   },
   "engines": {

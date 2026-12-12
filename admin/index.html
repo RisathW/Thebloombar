@@ -2,163 +2,362 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Orders · The Bloom Bar</title>
+<meta name="theme-color" content="#9B2C4B">
+<title>Dashboard · The Bloom Bar</title>
+<link rel="icon" type="image/svg+xml" href="/assets/logo/bloom-bar-profile-pic.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#FBF6F0;--card:#fff;--ink:#2E2A2B;--soft:#6B6163;--line:#E6DCD3;--rose:#9B2C4B;--deep:#7A1F39;--blush:#F6D9DF;--sage:#5E7D63;--sun:#E8A922}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif}
-h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;margin:0;line-height:1.1}
-button,select{font:inherit;color:inherit}
-.top{position:sticky;top:0;z-index:5;background:var(--rose);color:#FBF6F0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(4vw,16px);flex-wrap:wrap}
-.top h1{font-size:28px}.top h1 small{font-family:Jost,sans-serif;font-size:13px;letter-spacing:.25em;text-transform:uppercase;margin-left:12px;opacity:.85}
-.who{display:flex;align-items:center;gap:14px;font-size:14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:999px;border:1px solid var(--rose);background:var(--rose);color:#fff;font-weight:500;cursor:pointer;text-decoration:none}
-.btn.line{background:transparent;color:inherit;border-color:currentColor}
-.btn:disabled{opacity:.45;cursor:default}
-.wrap{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 80px}
-.gate{max-width:440px;margin:12vh auto;text-align:center;padding:0 20px}
-.gate h2{font-size:44px}.gate p{color:var(--soft);margin:14px 0 28px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
-.chip{min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;color:var(--soft)}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.chip b{font-weight:500;margin-left:6px;opacity:.8}
-.stats{margin-left:auto;font-size:14px;color:var(--soft)}
-.list{display:grid;gap:16px}
-.order{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px}
-.order.fresh{box-shadow:0 0 0 2px var(--sun)}
-.head{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:8px}
-.oid{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;letter-spacing:.02em}
-.when{color:var(--soft);font-size:14px}
-.total{margin-left:auto;font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600}
-.badge{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--ink);font-weight:500}
-.badge.paid{background:#DDE8DF;color:#2F4F35}.badge.wait{background:#FBEBC8;color:#6B4A0B}.badge.bad{background:var(--blush);color:var(--deep)}
-dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 14px;font-size:15px}
-dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
-dd a{color:var(--rose);text-underline-offset:3px}
-.card{font-family:"Cormorant Garamond",serif;font-size:19px;font-style:italic}
-ul.items{margin:0;padding-left:18px}
-.side{display:flex;flex-direction:column;gap:10px;align-items:stretch;min-width:210px}
-.side label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
-.side select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
-.side .note{font-size:12px;color:var(--soft)}
-.empty{color:var(--soft);text-align:center;padding:60px 0}
-.msg{background:var(--blush);color:var(--deep);border-radius:14px;padding:14px 18px;margin-bottom:20px}
-@media(max-width:720px){.order{grid-template-columns:minmax(0,1fr)}.side{min-width:0}dl{grid-template-columns:96px minmax(0,1fr)}.stats{margin-left:0;flex-basis:100%}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
-<header class="top">
-  <h1>the bloom bar <small>Orders</small></h1>
-  <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn line" type="button" id="signOut">Sign out</button></div>
-</header>
+<!-- The logo from index.html, drawn once and reused. Its colours come from --logo-ink and --logo-rose. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="214 232 768 206"><path d="M269.22 427.47Q261.43000000000006 427.47 254.21000000000004 424.81Q248.32000000000005 422.91 243.00000000000006 418.92L227.61000000000004 425.95Q226.85000000000005 426.14 226.47000000000003 425.38Q226.09000000000003 424.62 226.85000000000005 424.24Q231.98000000000005 420.82 234.64000000000004 416.92499999999995Q237.30000000000004 413.03 237.30000000000004 405.43V312.14Q237.30000000000004 305.3 235.97000000000003 302.26Q234.64000000000004 299.22 231.22000000000006 299.22Q228.37000000000003 299.22 223.05000000000004 301.69Q222.86000000000004 301.88 222.48000000000005 301.69Q222.10000000000005 301.69 221.91000000000005 300.93Q221.53000000000006 299.78999999999996 222.10000000000005 299.6L246.99000000000004 287.44Q247.56000000000006 287.25 247.94000000000005 287.25Q248.70000000000005 287.25 249.46000000000004 287.82Q250.22000000000006 288.39 250.22000000000006 289.15V364.58Q252.50000000000006 362.3 254.97000000000006 359.83Q259.72 355.27 265.89500000000004 352.23Q272.07000000000005 349.19 279.86000000000007 349.19Q288.03000000000003 349.19 294.96500000000003 353.08500000000004Q301.90000000000003 356.98 306.27000000000004 364.77Q310.64000000000004 372.56 310.64000000000004 384.34Q310.64000000000004 398.78 304.56000000000006 408.375Q298.48 417.97 288.98 422.72Q279.48 427.47 269.22 427.47ZM250.22000000000006 398.02Q250.22000000000006 407.52 254.30500000000006 413.22Q258.39000000000004 418.92 264.18500000000006 421.39Q269.98 423.86 274.73 423.86Q284.80000000000007 423.86 290.4050000000001 415.31Q296.01000000000005 406.76 296.01000000000005 391.18Q296.01000000000005 373.7 289.45500000000004 365.15Q282.90000000000003 356.6 272.64000000000004 356.6Q265.4200000000001 356.6 259.34000000000003 360.59000000000003Q254.40000000000003 363.82 250.22000000000006 367.81ZM323.70000000000005 425.0Q323.32 425.0 323.32 423.86Q323.32 422.72 323.70000000000005 422.72Q330.73 422.72 332.915 420.155Q335.1 417.59 335.1 409.61L335.29 311.95Q335.29 305.3 334.055 302.26Q332.82 299.22 329.40000000000003 299.22Q326.55 299.22 321.23 301.69Q321.04 301.88 320.85 301.69Q320.28000000000003 301.69 320.09000000000003 300.93Q319.71000000000004 299.98 319.90000000000003 299.78999999999996Q319.90000000000003 299.6 320.09000000000003 299.6L345.55 287.44Q345.93 287.25 346.31 287.25Q346.88 287.25 347.735 287.82Q348.59000000000003 288.39 348.59000000000003 289.15V409.61Q348.59000000000003 417.4 350.68000000000006 420.06Q352.77000000000004 422.72 359.8 422.72Q360.56 422.72 360.56 423.86Q360.56 425.0 359.8 425.0Q356.38 425.0 351.725 424.81Q347.07 424.62 341.75 424.62Q336.62 424.62 331.96500000000003 424.81Q327.31 425.0 323.70000000000005 425.0Z" style="fill:var(--logo-ink)"/><g transform="translate(411.0,388.3) rotate(0)"><ellipse cy="-21.5" rx="14.6" ry="21.5" style="fill:var(--logo-rose)" transform="rotate(0)"/><ellipse cy="-21.5" rx="14.6" ry="21.5" style="fill:var(--logo-rose)" transform="rotate(72)"/><ellipse cy="-21.5" rx="14.6" ry="21.5" style="fill:var(--logo-rose)" transform="rotate(144)"/><ellipse cy="-21.5" rx="14.6" ry="21.5" style="fill:var(--logo-rose)" transform="rotate(216)"/><ellipse cy="-21.5" rx="14.6" ry="21.5" style="fill:var(--logo-rose)" transform="rotate(288)"/><path transform="rotate(0) translate(0,-0.67) scale(13.347)" d="M0,0.98 L-0.8957,0.0520 A0.55,0.55 0 1 1 0,-0.5591 A0.55,0.55 0 1 1 0.8957,0.0520 Z" fill="#E8A922"/></g><path d="M499.92 427.47Q488.33000000000004 427.47 479.875 421.96000000000004Q471.42 416.45 466.86 407.235Q462.3 398.02 462.3 387.38Q462.3 377.5 466.005 370.28Q469.71000000000004 363.06 475.79 358.405Q481.87 353.75 489.09000000000003 351.47Q496.31000000000006 349.19 503.34000000000003 349.19Q515.12 349.19 523.48 354.89Q531.84 360.59000000000003 536.3050000000001 369.52Q540.77 378.45 540.77 388.33Q540.77 400.3 535.0699999999999 409.135Q529.37 417.97 520.155 422.72Q510.94000000000005 427.47 499.92 427.47ZM505.43000000000006 423.86Q514.74 423.86 519.965 416.545Q525.19 409.23 525.19 394.22Q525.19 381.49 521.3900000000001 372.275Q517.59 363.06 511.225 358.025Q504.86 352.99 496.88000000000005 352.99Q487.57000000000005 352.99 482.5350000000001 360.115Q477.50000000000006 367.24 477.50000000000006 381.11Q477.50000000000006 393.08 481.11 402.865Q484.72 412.65 490.99 418.255Q497.26000000000005 423.86 505.43000000000006 423.86ZM652.44 425.0Q652.0600000000001 425.0 652.0600000000001 423.86Q652.0600000000001 422.72 652.44 422.72Q659.47 422.72 661.75 420.155Q664.03 417.59 664.03 409.61V380.35Q664.03 358.69 648.26 358.69Q641.8000000000001 358.69 635.34 362.68Q630.97 365.34 627.5500000000001 369.33Q627.5500000000001 370.65999999999997 627.5500000000001 371.99V409.61Q627.5500000000001 417.59 629.7350000000001 420.155Q631.9200000000001 422.72 638.95 422.72Q639.52 422.72 639.52 423.86Q639.52 425.0 638.95 425.0Q635.34 425.0 630.78 424.81Q626.22 424.62 621.09 424.62Q615.96 424.62 611.3050000000001 424.81Q606.65 425.0 603.23 425.0Q602.66 425.0 602.66 423.86Q602.66 422.72 603.23 422.72Q610.07 422.72 612.35 420.155Q614.63 417.59 614.63 409.61V380.35Q614.63 358.69 599.0500000000001 358.69Q592.4 358.69 586.13 362.68Q581.95 365.15 578.72 368.76V409.61Q578.72 417.59 580.905 420.155Q583.09 422.72 590.12 422.72Q590.69 422.72 590.69 423.86Q590.69 425.0 590.12 425.0Q586.51 425.0 581.95 424.81Q577.39 424.62 572.26 424.62Q567.13 424.62 562.475 424.81Q557.82 425.0 554.4 425.0Q553.83 425.0 553.83 423.86Q553.83 422.72 554.4 422.72Q561.24 422.72 563.425 420.155Q565.61 417.59 565.61 409.61V372.56Q565.61 366.48 564.185 363.63Q562.76 360.78 559.34 360.78Q557.44 360.78 554.97 361.445Q552.5 362.11 549.27 363.44Q548.89 363.63 548.7 363.44Q548.32 363.44 548.13 362.68Q547.75 361.73 548.32 361.35L571.69 350.14Q572.45 349.95 572.83 349.95Q574.54 349.95 576.63 354.13Q578.53 358.12 578.72 365.34Q584.23 358.88 589.9300000000001 354.89Q597.91 349.57 606.65 349.57Q616.53 349.57 622.04 355.08Q626.03 359.26 627.1700000000001 366.29Q633.0600000000001 359.07 639.14 354.89Q647.12 349.57 656.0500000000001 349.57Q665.9300000000001 349.57 671.345 355.27Q676.76 360.97 676.76 372.94V409.61Q676.76 417.59 678.9449999999999 420.155Q681.13 422.72 688.1600000000001 422.72Q688.9200000000001 422.72 688.9200000000001 423.86Q688.9200000000001 425.0 688.1600000000001 425.0Q684.74 425.0 680.085 424.81Q675.4300000000001 424.62 670.3000000000001 424.62Q665.36 424.62 660.705 424.81Q656.0500000000001 425.0 652.44 425.0ZM783.6300000000001 427.47Q775.8400000000001 427.47 768.6200000000001 424.81Q762.7300000000001 422.91 757.4100000000001 418.92L742.0200000000001 425.95Q741.2600000000001 426.14 740.8800000000001 425.38Q740.5000000000001 424.62 741.2600000000001 424.24Q746.3900000000001 420.82 749.0500000000002 416.92499999999995Q751.7100000000002 413.03 751.7100000000002 405.43V312.14Q751.7100000000002 305.3 750.3800000000001 302.26Q749.0500000000002 299.22 745.6300000000001 299.22Q742.7800000000001 299.22 737.4600000000002 301.69Q737.2700000000001 301.88 736.8900000000001 301.69Q736.5100000000001 301.69 736.3200000000002 300.93Q735.9400000000002 299.78999999999996 736.5100000000001 299.6L761.4000000000001 287.44Q761.9700000000001 287.25 762.3500000000001 287.25Q763.1100000000001 287.25 763.8700000000001 287.82Q764.6300000000001 288.39 764.6300000000001 289.15V364.58Q766.9100000000001 362.3 769.3800000000001 359.83Q774.1300000000001 355.27 780.3050000000001 352.23Q786.4800000000001 349.19 794.2700000000001 349.19Q802.4400000000002 349.19 809.3750000000002 353.08500000000004Q816.3100000000002 356.98 820.6800000000002 364.77Q825.0500000000002 372.56 825.0500000000002 384.34Q825.0500000000002 398.78 818.9700000000001 408.375Q812.8900000000001 417.97 803.3900000000001 422.72Q793.8900000000001 427.47 783.6300000000001 427.47ZM764.6300000000001 398.02Q764.6300000000001 407.52 768.7150000000001 413.22Q772.8000000000002 418.92 778.5950000000001 421.39Q784.3900000000001 423.86 789.1400000000001 423.86Q799.2100000000002 423.86 804.815 415.31Q810.4200000000001 406.76 810.4200000000001 391.18Q810.4200000000001 373.7 803.8650000000001 365.15Q797.3100000000002 356.6 787.0500000000002 356.6Q779.8300000000002 356.6 773.7500000000001 360.59000000000003Q768.8100000000002 363.82 764.6300000000001 367.81ZM890.9300000000001 426.14Q890.1700000000001 426.52 889.2200000000001 426.52Q886.3700000000001 426.52 883.9000000000001 422.15Q882.0000000000001 419.3 881.4300000000001 414.36L872.1200000000001 420.44Q867.7500000000001 423.67 864.0450000000001 425.0Q860.3400000000001 426.33 855.9700000000001 426.33Q848.3700000000001 426.33 844.4750000000001 422.53Q840.5800000000002 418.73 840.5800000000002 413.03Q840.5800000000002 408.47 843.0500000000002 405.33500000000004Q845.5200000000001 402.2 850.1750000000002 399.73Q854.8300000000002 397.26 861.4800000000001 394.79L881.2400000000001 387.57V375.22Q881.2400000000001 363.44 878.2950000000001 358.405Q875.3500000000001 353.37 870.2200000000001 353.37Q865.4700000000001 353.37 862.6200000000001 355.935Q859.7700000000001 358.5 858.5350000000001 361.825Q857.3000000000001 365.15 856.7300000000001 368.0Q856.3500000000001 371.61 854.5450000000001 374.08000000000004Q852.7400000000001 376.55 848.5600000000001 376.55Q844.7600000000001 376.55 843.0500000000002 374.65Q841.3400000000001 372.75 841.3400000000001 370.47Q841.3400000000001 366.48 845.0450000000001 362.87Q848.7500000000001 359.26 854.45 356.22Q860.1500000000001 353.18 866.325 351.47Q872.5000000000001 349.76 877.44 349.76Q885.2300000000001 349.76 889.6950000000002 354.79499999999996Q894.1600000000001 359.83 894.1600000000001 369.52V404.48Q894.1600000000001 410.75 895.8700000000001 413.78999999999996Q897.5800000000002 416.83 901.3800000000001 416.83Q904.6100000000001 416.83 909.7400000000001 414.74Q909.9300000000001 414.55 910.3100000000001 414.74Q910.69 414.74 911.0700000000002 415.31Q911.2600000000001 416.07 911.0700000000002 416.45Q910.8800000000001 416.64 910.5000000000001 416.83ZM881.2400000000001 411.32Q881.2400000000001 410.75 881.2400000000001 409.99V390.23L866.4200000000001 396.31Q863.57 397.45 861.195 398.97Q858.82 400.49 857.3000000000001 402.675Q855.7800000000001 404.86 855.7800000000001 407.9Q855.7800000000001 412.46 858.8200000000002 415.405Q861.8600000000001 418.35 866.2300000000001 418.35Q867.94 418.35 869.8400000000001 417.78Q871.7400000000001 417.21 874.4000000000001 415.69ZM917.86 425.0Q917.2900000000001 425.0 917.2900000000001 423.86Q917.2900000000001 422.72 917.86 422.72Q924.7 422.72 926.885 420.155Q929.07 417.59 929.07 409.61V372.56Q929.07 366.48 927.645 363.63Q926.22 360.78 922.8000000000001 360.78Q920.9000000000001 360.78 918.4300000000001 361.445Q915.96 362.11 912.73 363.44Q912.35 363.63 912.1600000000001 363.44Q911.7800000000001 363.44 911.59 362.68Q911.21 361.73 911.7800000000001 361.35L935.1500000000001 350.14Q935.9100000000001 349.95 936.2900000000001 349.95Q938.0 349.95 940.09 354.13Q941.99 358.12 942.1800000000001 365.15Q945.98 360.97 948.83 358.12Q953.58 353.56 957.0 351.755Q960.4200000000001 349.95 963.46 349.95Q967.45 349.95 971.44 352.41999999999996Q975.4300000000001 354.89 975.4300000000001 358.69Q975.4300000000001 361.54 973.5300000000001 363.53499999999997Q971.6300000000001 365.53 968.4000000000001 365.53Q965.36 365.53 963.5550000000001 363.82Q961.75 362.11 959.945 360.495Q958.1400000000001 358.88 955.1 358.88Q953.58 358.88 951.6800000000001 359.83Q949.7800000000001 360.78 946.74 363.82Q944.84 365.72 942.1800000000001 368.76V409.61Q942.1800000000001 414.93 943.605 417.78Q945.0300000000001 420.63 948.9250000000001 421.675Q952.82 422.72 960.23 422.72Q960.8000000000001 422.72 960.8000000000001 423.86Q960.8000000000001 425.0 960.23 425.0Q955.2900000000001 425.0 949.02 424.81Q942.75 424.62 935.72 424.62Q930.59 424.62 925.9350000000001 424.81Q921.2800000000001 425.0 917.86 425.0Z" style="fill:var(--logo-ink)"/><path d="M224.24320000000006 243.63360000000003H229.86720000000005V261.6H233.45440000000005V243.63360000000003H239.07840000000004V240.32000000000002H224.24320000000006ZM276.5008000000001 240.32000000000002V248.52800000000002H265.80000000000007V240.32000000000002H262.2128000000001V261.6H265.80000000000007V251.84160000000003H276.5008000000001V261.6H280.0880000000001V240.32000000000002ZM305.3504000000001 240.32000000000002V261.6H318.3008000000001V258.4384H308.8768000000001V251.7504H317.6928000000001V248.64960000000002H308.8768000000001V243.48160000000001H318.3008000000001V240.32000000000002Z" style="fill:var(--logo-rose)"/></symbol></svg>
 
-<section class="gate" id="gate">
-  <h2>Welcome back</h2>
-  <p id="gateMsg">Sign in with your Google account to see the orders.</p>
+<section class="gate onrose" id="gate"><div>
+  <svg class="logo" viewBox="0 0 768 206" role="img" aria-label="The Bloom Bar"><use href="#logo"/></svg>
+  <h1>Welcome back</h1>
+  <p id="gateMsg" role="status">Sign in with your Google account to see the orders.</p>
   <button class="btn" type="button" id="signIn" disabled>Sign in with Google</button>
-</section>
+</div></section>
 
-<main class="wrap" id="app" hidden>
-  <div class="msg" id="err" hidden></div>
-  <div class="bar" id="filters"></div>
-  <div class="list" id="list"></div>
-</main>
+<div class="frame" id="app" hidden>
+  <header class="topbar onrose">
+    <svg class="logo" viewBox="0 0 768 206" role="img" aria-label="The Bloom Bar"><use href="#logo"/></svg>
+    <button class="plain" type="button" data-signout>Sign out</button>
+  </header>
+  <div class="sidebar onrose">
+    <svg class="logo" viewBox="0 0 768 206" role="img" aria-label="The Bloom Bar"><use href="#logo"/></svg>
+    <nav class="nav onrose" aria-label="Dashboard">
+      <a href="#today" data-nav="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>Today</a>
+      <a href="#orders" data-nav="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Orders<b id="navNew" hidden></b></a>
+      <a href="#deliveries" data-nav="deliveries"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Deliveries</a>
+      <a href="#sales" data-nav="sales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg>Sales</a>
+    </nav>
+    <div class="me"><span id="whoEmail"></span><a href="/" target="_blank" rel="noopener">Open the shop</a><button class="plain" type="button" data-signout>Sign out</button></div>
+  </div>
+  <main>
+    <p class="empty" id="loading">Loading your orders…</p>
+    <div id="views" hidden>
+      <section data-view="today"></section>
+      <section data-view="orders">
+        <div class="vhead"><div><h1>Orders</h1><p id="ordersSub"></p></div></div>
+        <label class="sr" for="q">Search orders</label>
+        <input class="search" id="q" type="search" placeholder="Name, phone, order number or bouquet" autocomplete="off">
+        <div class="chips tscroll" id="chips"></div>
+        <div id="list"></div>
+      </section>
+      <section data-view="deliveries"></section>
+      <section data-view="sales"></section>
+    </div>
+  </main>
+</div>
+
+<dialog class="drawer" id="drawer" aria-labelledby="dTitle"></dialog>
+<div class="toast" id="toast" popover="manual" role="status"></div>
+<div class="tip" id="tip" hidden></div>
+<div id="print"></div>
 
 <script type="module">
-const V = '13.5.0';
+import * as A from '/admin/orders.js';
+const V = '13.5.0', MAX = 500;
 const gateMsg = document.getElementById('gateMsg');
 let cfg = null;
 try { const r = await fetch('/api/firebase-config', { cache: 'no-store' }); if (r.ok) cfg = await r.json(); } catch {}
-if (!cfg) gateMsg.textContent = 'The admin panel is not connected to Firebase yet (FIREBASE_WEB_CONFIG is missing).';
-else { gateMsg.textContent = 'Loading…'; await start(cfg); }
+if (!cfg) gateMsg.textContent = 'The dashboard is not connected to Firebase yet (FIREBASE_WEB_CONFIG is missing).';
+else {
+  gateMsg.textContent = 'Loading…';
+  await start(cfg).catch(e => { console.error(e); gateMsg.textContent = 'The dashboard could not load. Check your internet connection and refresh the page.'; });
+}
 
 async function start(cfg) {
 const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
 const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
 const { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, updateDoc } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
 
-const $ = s => document.querySelector(s);
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+// Every value from an order goes through esc(): customers type these.
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const lkr = n => 'LKR ' + Math.round(n || 0).toLocaleString('en-LK');
-const STAGES = [['new', 'New'], ['confirmed', 'Confirmed'], ['out_for_delivery', 'Out for delivery'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
-const stageName = k => (STAGES.find(s => s[0] === k) || STAGES[0])[1];
-const when = iso => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Colombo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
-const dayName = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '-';
-const waNumber = p => { const d = String(p || '').replace(/\D/g, ''); return d.startsWith('94') ? d : d.startsWith('0') ? '94' + d.slice(1) : d; };
+const lkr = n => 'LKR ' + Math.round(n || 0).toLocaleString('en-US');
+const count = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+const when = iso => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Colombo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : '';
+const fmtDay = (ymd, opt) => ymd ? new Date(ymd + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', ...opt }) : '-';
+const longDay = d => fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' }), shortDay = d => fmtDay(d, { weekday: 'short', day: 'numeric', month: 'short' });
+const today = () => A.colomboDate(new Date());
+const nearDay = d => d === today() ? 'Today' : d === A.addDays(today(), 1) ? 'Tomorrow' : shortDay(d);
+const slotName = o => { const s = A.SLOTS[A.slotIndex(o)]; return s ? `${s[1]}, ${s[2]}` : o.time || ''; };
+const waNumber = p => { const d = String(p || '').replace(/\D/g, ''); return d.startsWith('0') ? '94' + d.slice(1) : d; };
+const itemsText = o => (o.lines || []).map(l => `${l.q} × ${l.name}`).join(', ');
+const forWho = o => o.to || o.from || 'No name given';
+const place = o => A.collecting(o) ? 'Collecting from us' : o.area;
+// Redraws only when something changed, and keeps the keyboard focus where it was.
+const draw = (el, html) => {
+  if (el._html === html) return;
+  el._html = html;
+  const k = el.contains(document.activeElement) && document.activeElement.dataset.k;
+  el.innerHTML = html;
+  if (k) el.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus();
+};
+const badge = o => `<span class="badge s-${A.stageOf(o)}">${A.stageName(A.stageOf(o), o)}</span>`;
+const PAY = { paid: ['ok', 'Paid by card'], awaiting_payment: ['', 'Card, not paid'], pending: ['', 'Card, being checked'], cancelled: ['bad', 'Card, customer cancelled'], failed: ['bad', 'Card, payment failed'], chargedback: ['bad', 'Card, money taken back'], amount_mismatch: ['bad', 'Card, wrong amount'] };
+const pay = o => { const p = o.pay === 'card' ? PAY[o.status] || ['bad', 'Card, ' + o.status] : ['', o.payLabel || o.pay]; return `<span class="pay ${p[0]}">${esc(p[1])}</span>`; };
 
-function payBadge(o) {
-  if (o.pay !== 'card') return `<span class="badge wait">${esc(o.payLabel || o.pay)}</span>`;
-  const m = { paid: ['paid', 'Paid by card'], awaiting_payment: ['wait', 'Card: not paid yet'], pending: ['wait', 'Card: pending'],
-    cancelled: ['bad', 'Card: cancelled'], failed: ['bad', 'Card: failed'], chargedback: ['bad', 'Card: charged back'], amount_mismatch: ['bad', 'Card: wrong amount'] }[o.status] || ['bad', o.status];
-  return `<span class="badge ${m[0]}">${esc(m[1])}</span>`;
+/* ---------- state ---------- */
+let orders = [], ready = false, seen = null, filter = 'open', day = null, range = 30, openId = null, unsub = null, allAtt = false;
+const fresh = new Set(); // arrived while the page was open, and not looked at yet
+const byId = id => orders.find(o => o.id === id);
+const at = k => o => A.payable(o) && A.stageOf(o) === k;
+const FILTERS = [['open', 'To do', A.isOpen], ['new', 'New', at('new')], ['confirmed', 'Confirmed', at('confirmed')], ['out_for_delivery', 'Out for delivery', at('out_for_delivery')],
+  ['delivered', 'Delivered', at('delivered')], ['cancelled', 'Cancelled', o => A.stageOf(o) === 'cancelled'], ['unpaid', 'Card not paid', o => !A.payable(o) && A.stageOf(o) !== 'cancelled'], ['all', 'All', () => true]];
+
+/* ---------- shared pieces ---------- */
+const stepBtn = o => {
+  const s = A.nextStep(o); if (!s) return '<span></span>';
+  return `<button class="btn${s[0] === 'confirmed' ? '' : ' line'}" type="button" data-k="run-${esc(o.id)}" data-stage="${s[0]}" data-id="${esc(o.id)}">${s[1]}<span class="sr">, order for ${esc(forWho(o))}</span></button>`;
+};
+const runRow = o => `<div class="run">
+  <button class="plain" type="button" data-open="${esc(o.id)}" data-k="open-${esc(o.id)}"><b>${esc(forWho(o))}</b><span>${esc(place(o))}</span><span>${esc(itemsText(o))}</span></button>
+  ${badge(o)}${stepBtn(o)}</div>`;
+const runList = list => [...A.SLOTS, ['', 'No time given', '', 24]].map((s, i) => {
+  const l = list.filter(o => A.slotIndex(o) === i);
+  return l.length ? `<div class="slot"><h3>${s[1]}</h3><span>${s[2]}</span></div>${l.map(runRow).join('')}` : '';
+}).join('');
+const makeList = list => {
+  const m = A.toMake(list.filter(o => ['new', 'confirmed'].includes(A.stageOf(o))));
+  return m.length ? `<ul class="make">${m.map(x => `<li><b>${x.q}</b><span>${esc(x.name)}</span></li>`).join('')}</ul>` : '<p class="empty">Nothing left to make.</p>';
+};
+const compare = (c, days) => c === null ? 'Nothing earlier to compare with' : Math.round(c * 100) === 0 ? `Same as the ${days} days before` : `${c > 0 ? 'Up' : 'Down'} ${Math.abs(Math.round(c * 100))}% on the ${days} days before`;
+
+/* ---------- Today ---------- */
+function viewToday() {
+  const t = today(), tm = A.addDays(t, 1), now = new Date();
+  const a = A.onDate(orders, t), b = A.onDate(orders, tm), left = a.filter(A.isOpen).length;
+  const waiting = orders.filter(at('new')).length, wk = A.sales(orders, 7, now), att = A.attention(orders, now);
+  const toMake = A.toMake(b.filter(o => ['new', 'confirmed'].includes(A.stageOf(o)))).reduce((s, x) => s + x.q, 0);
+  return `<div class="vhead"><div><h1>${longDay(t)}</h1><p>${left ? `${count(left, 'order')} still to finish today.` : a.length ? 'Everything for today is done.' : 'Nothing to deliver today.'}</p></div>
+      ${a.length ? `<button class="btn line" type="button" data-printday="${t}" data-k="pd">Print today’s list</button>` : ''}</div>
+    <div class="tiles">
+      <a class="tile" href="#deliveries" data-goday="${t}" data-k="t1"><span>Left today</span><strong>${left}</strong><small>${a.length ? `${a.length - left} of ${a.length} done` : 'No orders for today'}</small></a>
+      <a class="tile" href="#deliveries" data-goday="${tm}" data-k="t2"><span>Tomorrow</span><strong>${b.length}</strong><small>${b.length ? `${count(toMake, 'bouquet')} to make` : 'Nothing booked yet'}</small></a>
+      <a class="tile" href="#orders" data-gofilter="new" data-k="t3"><span>Waiting to confirm</span><strong>${waiting}</strong><small>${waiting ? 'Check WhatsApp, then confirm' : 'All confirmed'}</small></a>
+      <a class="tile" href="#sales" data-gorange="7" data-k="t4"><span>Sales, last 7 days</span><strong>${lkr(wk.total)}</strong><small>${compare(wk.change, 7)}</small></a>
+    </div>
+    ${att.length ? `<section class="panel alerts"><div class="phead"><h2>Needs attention</h2></div>${att.slice(0, allAtt ? att.length : 4).map(({ o, why }) => `<div class="alert"><div><b>${esc(forWho(o))}</b>, ${esc(nearDay(o.date).replace(/^To/, 'to'))}<br>${esc(why)}</div><button class="btn line" type="button" data-open="${esc(o.id)}" data-k="att-${esc(o.id)}">Open order</button></div>`).join('')}${att.length > 4 ? `<button class="more" type="button" data-more data-k="more">${allAtt ? 'Show fewer' : `Show all ${att.length}`}</button>` : ''}</section>` : ''}
+    <div class="cols"><section class="panel"><div class="phead"><h2>Today’s run</h2></div>${a.length ? runList(a) : '<p class="empty">No deliveries or collections today.</p>'}</section>
+      <div class="stack"><section class="panel"><div class="phead"><h2>To make today</h2></div>${makeList(a)}</section>
+      <section class="panel"><div class="phead"><h2>To make tomorrow</h2></div>${makeList(b)}</section></div></div>`;
 }
 
-const app = initializeApp(cfg);
-const auth = getAuth(app), db = getFirestore(app);
+/* ---------- Orders ---------- */
+function drawOrders() {
+  const q = $('#q').value.trim(), f = FILTERS.find(x => x[0] === filter)[2];
+  draw($('#chips'), FILTERS.map(([k, l, fn]) => `<button class="chip" type="button" data-k="f-${k}" data-f="${k}" aria-pressed="${!q && k === filter}">${l}<b>${orders.filter(fn).length}</b></button>`).join(''));
+  // A search looks through every order, whichever filter was on. Work still to do is sorted by delivery time.
+  let list = orders.filter(o => q ? A.matches(o, q) : f(o));
+  if (!q && ['open', 'new', 'confirmed', 'out_for_delivery'].includes(filter)) list = [...list].sort(A.byDelivery);
+  $('#ordersSub').textContent = q ? `${count(list.length, 'order')} found` : orders.length >= MAX ? `Your newest ${MAX} orders` : `${count(orders.length, 'order')} in total`;
+  draw($('#list'), list.length ? `<div class="tbox"><table class="orders"><thead><tr><th>Order</th><th>Customer</th><th>Delivery</th><th>Flowers</th><th>Payment</th><th>Stage</th><th class="num">Total</th></tr></thead><tbody>${list.map(o => `
+    <tr data-open="${esc(o.id)}"${fresh.has(o.id) ? ' class="fresh"' : ''}><td class="c-id"><button class="plain" type="button" data-open="${esc(o.id)}" data-k="row-${esc(o.id)}">${esc(o.id)}</button><small>${esc(when(o.createdAt))}</small></td>
+    <td class="c-cust">${esc(o.from || 'No name given')}${o.to ? `<small>For ${esc(o.to)}</small>` : ''}</td><td class="c-when">${esc(nearDay(o.date))}<small>${esc(slotName(o))}</small><small>${esc(place(o))}</small></td>
+    <td class="c-items"><span class="clip">${esc(itemsText(o))}</span></td><td class="c-pay">${pay(o)}</td><td class="c-stage">${badge(o)}</td><td class="num c-total">${lkr(o.total)}</td></tr>`).join('')}</tbody></table></div>`
+    : `<div class="panel empty">${q ? 'No order matches that search.' : orders.length ? 'No orders here right now.' : 'No orders yet. They appear here as soon as a customer orders on the website.'}</div>`);
+}
+
+/* ---------- Deliveries ---------- */
+function viewDeliveries() {
+  const t = today(); day ||= t;
+  const days = Array.from({ length: 14 }, (_, i) => A.addDays(t, i));
+  if (!days.includes(day)) day = t;
+  const list = A.onDate(orders, day), later = orders.filter(o => A.isOpen(o) && o.date > days[13]).length;
+  return `<div class="vhead"><div><h1>Deliveries</h1><p>The next two weeks${later ? `, with ${count(later, 'order')} after that` : ''}</p></div>${list.length ? `<button class="btn line" type="button" data-printday="${day}" data-k="pd">Print this day</button>` : ''}</div>
+    <div class="days">${days.map(d => { const n = A.onDate(orders, d).length; return `<button class="day" type="button" data-day="${d}" data-k="d-${d}" aria-pressed="${d === day}" aria-label="${longDay(d)}, ${count(n, 'order')}"><span>${d === t ? 'Today' : fmtDay(d, { weekday: 'short' })}</span><strong>${+d.slice(8)}</strong>${n ? `<em>${count(n, 'order')}</em>` : '<span>None</span>'}</button>`; }).join('')}</div>
+    <div class="cols"><section class="panel"><div class="phead"><h2>${longDay(day)}</h2></div>${list.length ? runList(list) : '<p class="empty">Nothing booked for this day.</p>'}</section>
+    <section class="panel"><div class="phead"><h2>Left to make</h2></div>${makeList(list)}</section></div>`;
+}
+
+/* ---------- Sales ---------- */
+const axis = n => n >= 1e6 ? +(n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? +(n / 1e3).toFixed(1) + 'K' : n.toLocaleString('en-US');
+const dayMonth = d => fmtDay(d, { day: 'numeric', month: 'short' });
+const barName = b => b.start === b.end ? shortDay(b.start) : `${dayMonth(b.start)} to ${dayMonth(b.end)}`;
+const ranked = (list, fmt) => list.length ? `<div class="rank">${list.slice(0, 6).map(x => `<div><span>${esc(x.name)}</span><b>${fmt(x.value)}</b><i style="width:${Math.max(1, x.value / list[0].value * 100)}%"></i></div>`).join('')}</div>${list.length > 6 ? `<p class="soft small mt">And ${list.length - 6} more</p>` : ''}` : '<p class="empty">No sales in this time.</p>';
+function viewSales() {
+  const s = A.sales(orders, range, new Date()), top = A.niceTop(Math.max(...s.bars.map(b => b.total)));
+  const every = Math.ceil(s.bars.length / (innerWidth < 720 ? 4 : 8)), last = s.bars.length - 1;
+  return `<div class="vhead"><div><h1>Sales</h1><p>${fmtDay(s.from, { day: 'numeric', month: 'long' })} to ${fmtDay(s.today, { day: 'numeric', month: 'long' })}</p></div>
+      <div class="chips">${[7, 30, 90].map(d => `<button class="chip" type="button" data-range="${d}" data-k="r-${d}" aria-pressed="${d === range}">Last ${d} days</button>`).join('')}</div></div>
+    <div class="tiles fit">
+      <div class="tile"><span>Sales</span><strong>${lkr(s.total)}</strong><small>${compare(s.change, range)}</small></div>
+      <div class="tile"><span>Orders</span><strong>${s.count}</strong><small>${s.prevCount} in the ${range} days before</small></div>
+      <div class="tile"><span>Average order</span><strong>${lkr(s.avg)}</strong><small>With delivery</small></div></div>
+    <section class="panel mt"><h2>Sales by ${s.weekly ? 'week' : 'day'}, in LKR</h2>
+      <div class="chart"><div class="grid">${[0, .5, 1].map(k => `<i style="top:${100 - k * 100}%"><span>${axis(top * k)}</span></i>`).join('')}</div>
+      <div class="bars">${s.bars.map((b, i) => `<div class="col" tabindex="0" role="img" data-k="b-${b.end}" data-tipv="${lkr(b.total)}" data-tipl="${esc(barName(b))}, ${count(b.count, 'order')}" aria-label="${esc(barName(b))}: ${lkr(b.total)}, ${count(b.count, 'order')}"><i style="height:${b.total / top * 100}%"></i>${(last - i) % every === 0 ? `<span>${dayMonth(b.end)}</span>` : ''}</div>`).join('')}</div></div>
+      <details id="salesTable"><summary>Show as a table</summary><table><thead><tr><th>${s.weekly ? 'Week' : 'Day'}</th><th class="num">Orders</th><th class="num">Sales</th></tr></thead><tbody>${[...s.bars].reverse().filter(b => b.count).map(b => `<tr><td>${esc(barName(b))}</td><td class="num">${b.count}</td><td class="num">${lkr(b.total)}</td></tr>`).join('') || '<tr><td colspan="3">No sales in this time.</td></tr>'}</tbody></table></details></section>
+    <div class="three"><section class="panel"><div class="phead"><h2>Best sellers</h2></div>${ranked(s.bouquets, v => `${v} sold`)}</section>
+      <section class="panel"><div class="phead"><h2>Where they go</h2></div>${ranked(s.districts, lkr)}</section>
+      <section class="panel"><div class="phead"><h2>How people pay</h2></div>${ranked(s.payments, lkr)}</section></div>
+    <p class="soft small mt">Card orders count once PayHere confirms the payment. Cash and bank orders count once you confirm them. Cancelled orders are left out.${orders.length >= MAX ? ` Based on your newest ${MAX} orders.` : ''}</p>`;
+}
+
+/* ---------- one order ---------- */
+const greeting = o => {
+  const s = A.stageOf(o), col = A.collecting(o);
+  const line = s === 'new' ? `Thank you for your order ${o.id}.`
+    : s === 'confirmed' ? `Your order ${o.id} is confirmed for ${longDay(o.date)} (${slotName(o).toLowerCase()}).`
+    : s === 'out_for_delivery' ? (col ? `Your order ${o.id} is ready to collect.` : `Your flowers (order ${o.id}) are on their way.`)
+    : s === 'delivered' ? `Your flowers (order ${o.id}) have been ${col ? 'collected' : 'delivered'}. Thank you!` : `This is about your order ${o.id}.`;
+  return `Hello${o.from ? ' ' + o.from : ''}! This is The Bloom Bar. ${A.payable(o) ? line : `This is about your order ${o.id}.`}`;
+};
+const mapLink = o => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([o.addr.replace(/\s+/g, ' '), (o.district || '').replace(' district', ''), 'Sri Lanka'].filter(Boolean).join(', '))}`;
+function drawDrawer() {
+  const o = byId(openId); if (!o) return;
+  const s = A.stageOf(o), idx = A.STAGES.findIndex(x => x[0] === s), ok = A.payable(o), col = A.collecting(o), id = esc(o.id);
+  const flag = A.attention([o], new Date())[0], next = A.nextStep(o), btn = (stage, label, k, line) => `<button class="btn${line ? ' line' : ''}" type="button" data-stage="${stage}" data-id="${id}" data-k="${k}">${label}</button>`;
+  draw($('#drawer'), `<div class="dhead"><div><h2 id="dTitle">For ${esc(forWho(o))}</h2><p class="soft small">${id}, ordered ${esc(when(o.createdAt))}</p></div><button class="x" type="button" data-close data-k="x" aria-label="Close">×</button></div>
+  <div class="dbody">
+    ${flag ? `<div class="msg">${esc(flag.why)}</div>` : ''}
+    ${s === 'cancelled' ? `<div class="links">${badge(o)}${btn('new', 'Reopen order', 'reopen', 1)}</div>`
+      : ok ? `<fieldset class="steps"><legend class="sr">Stage</legend>${A.STAGES.slice(0, 4).map(([k], i) => `<button type="button" data-stage="${k}" data-id="${id}" data-k="st-${k}" aria-pressed="${k === s}"${i < idx ? ' class="past"' : ''}>${A.stageName(k, o)}</button>`).join('')}</fieldset>`
+      : flag ? '' : '<div class="msg">Don’t make this one until the card payment goes through.</div>'}
+    <dl class="facts">
+      <dt>When</dt><dd>${esc(nearDay(o.date))}\n${esc(slotName(o))}</dd>
+      <dt>${col ? 'Collect' : 'Address'}</dt><dd>${col ? 'Collecting from us' : `${esc(o.addr || 'Not given')}\n${esc(o.area)}${o.addr ? `\n<a target="_blank" rel="noopener" href="${esc(mapLink(o))}">Open in Maps</a>` : ''}`}</dd>
+      <dt>From</dt><dd>${esc(o.from || 'No name given')}${o.phone ? `\n<a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>` : ''}${o.email ? `\n<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ''}</dd>
+      <dt>Payment</dt><dd>${pay(o)}${o.payment && o.payment.paymentId ? `\n<span class="soft small">PayHere ${esc([o.payment.paymentId, o.payment.method, o.payment.card].filter(Boolean).join(', '))}</span>` : ''}</dd>
+      ${o.stageBy ? `<dt>Changed</dt><dd class="soft">${esc(A.stageName(s, o))} by ${esc(o.stageBy)}\n${esc(when(o.stageAt))}</dd>` : ''}
+    </dl>
+    <div class="words"><h3>Words for the card</h3>${o.card ? `<p>${esc(o.card)}</p>` : '<span class="soft">No message</span>'}</div>
+    <table class="bill"><tbody>${(o.lines || []).map(l => `<tr><td>${esc(l.q)} × ${esc(l.name)}</td><td class="num">${lkr(l.total)}</td></tr>`).join('')}<tr><td>${col ? 'Collection' : 'Delivery'}</td><td class="num">${o.fee ? lkr(o.fee) : 'Free'}</td></tr><tr><td>Total</td><td class="num">${lkr(o.total)}</td></tr></tbody></table>
+    <div class="links"><button class="btn line" type="button" data-printorder="${id}" data-k="print">Print order sheet</button>${['delivered', 'cancelled'].includes(s) ? '' : btn('cancelled', 'Cancel order', 'cancel', 1)}</div>
+  </div>
+  ${next || o.phone ? `<div class="dfoot">${o.phone ? `<a class="btn line" target="_blank" rel="noopener" data-k="wa" href="https://wa.me/${waNumber(o.phone)}?text=${esc(encodeURIComponent(greeting(o)))}">WhatsApp</a>` : ''}${next ? btn(next[0], next[1], 'next') : ''}</div>` : ''}`);
+}
+const openOrder = id => {
+  if (!byId(id)) return;
+  openId = id; fresh.delete(id); drawDrawer();
+  if (!$('#drawer').open) $('#drawer').showModal();
+  $('#drawer .dbody').scrollTop = 0;
+};
+
+/* ---------- printing ---------- */
+const doPrint = html => {
+  if ($('#drawer').open) $('#drawer').close();
+  $('#print').innerHTML = `<svg class="logo" viewBox="0 0 768 206" role="img" aria-label="The Bloom Bar"><use href="#logo"/></svg>${html}`;
+  window.print();
+};
+const cash = o => o.pay === 'cod' && A.stageOf(o) !== 'delivered' ? lkr(o.total) : '';
+const printOrder = o => doPrint(`<h1>For ${esc(forWho(o))}</h1><p>${esc(o.id)}</p><h2>${esc(longDay(o.date))}, ${esc(slotName(o))}</h2>
+  <p>${A.collecting(o) ? 'Collecting from us' : `${esc(o.addr || 'No address given')}<br>${esc(o.area)}`}</p><p>From ${esc(o.from || 'no name given')} ${esc(o.phone || '')}</p>
+  <h2>Flowers</h2><table><tbody>${(o.lines || []).map(l => `<tr><td style="width:14mm">${esc(l.q)} ×</td><td>${esc(l.name)}</td></tr>`).join('')}</tbody></table>
+  ${cash(o) ? `<h2>Cash to collect: ${cash(o)}</h2>` : ''}${o.card ? `<div class="words"><h3>Words for the card</h3><p>${esc(o.card)}</p></div>` : ''}`);
+const printDay = d => doPrint(`<h1>${longDay(d)}</h1><table><thead><tr><th>Time</th><th>For</th><th>Where</th><th>Flowers</th><th>Cash to collect</th></tr></thead><tbody>${A.onDate(orders, d).map(o => `<tr><td>${esc(slotName(o))}</td><td>${esc(forWho(o))}<br>From ${esc(o.from || 'no name given')}<br>${esc(o.phone || '')}</td><td>${A.collecting(o) ? 'Collecting from us' : `${esc(o.addr || 'No address given')}<br>${esc(o.area)}`}</td><td>${esc(itemsText(o))}</td><td>${cash(o) || 'None'}</td></tr>`).join('')}</tbody></table>`);
+
+/* ---------- changing the stage ---------- */
+let toastT;
+const toast = (text, undo) => {
+  const t = $('#toast'); t.textContent = '';
+  t.append(Object.assign(document.createElement('span'), { textContent: text }));
+  if (undo) t.append(Object.assign(document.createElement('button'), { type: 'button', textContent: 'Undo', onclick: undo }));
+  if (t.matches(':popover-open')) t.hidePopover();
+  t.showPopover(); // a popover shows above an open order
+  clearTimeout(toastT); toastT = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), 7000);
+};
+async function setStage(id, stage, undoing) {
+  const o = byId(id); if (!o) return;
+  const before = A.stageOf(o); if (before === stage) return;
+  try {
+    await updateDoc(doc(db, 'orders', id), { stage, stageAt: new Date().toISOString(), stageBy: auth.currentUser.email });
+    // An open order is a modal, which blocks clicks outside it, so its stage buttons do the undoing there.
+    toast(undoing ? 'Changed back' : `${forWho(o)}: ${A.stageName(stage, o).toLowerCase()}`, undoing || $('#drawer').open ? null : () => setStage(id, before, true));
+  } catch (e) { console.error(e); toast('That did not save. Check your internet and try again.'); }
+}
+
+/* ---------- drawing and moving around ---------- */
+const VIEWS = { today: viewToday, orders: null, deliveries: viewDeliveries, sales: viewSales };
+const view = () => Object.hasOwn(VIEWS, location.hash.slice(1)) ? location.hash.slice(1) : 'today';
+function render() {
+  if (!ready) return;
+  const v = view(), el = $(`[data-view=${v}]`);
+  $$('[data-view]').forEach(s => { s.hidden = s !== el; });
+  $$('[data-nav]').forEach(a => a.dataset.nav === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (v === 'orders') drawOrders();
+  else { const open = $('#salesTable')?.open; draw(el, VIEWS[v]()); if (open && $('#salesTable')) $('#salesTable').open = true; }
+  if ($('#drawer').open) drawDrawer();
+  const n = orders.filter(at('new')).length;
+  $('#navNew').hidden = !n; $('#navNew').textContent = n;
+  document.title = `${n ? `(${n}) ` : ''}${v[0].toUpperCase() + v.slice(1)} · The Bloom Bar`;
+}
+addEventListener('hashchange', () => { $('#tip').hidden = true; render(); scrollTo(0, 0); });
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; render(); } });
+setInterval(render, 60000); // keeps "today" and late deliveries right when the page stays open
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-stage],[data-open],[data-close],[data-f],[data-day],[data-range],[data-goday],[data-gofilter],[data-gorange],[data-printday],[data-printorder],[data-more],[data-signout]');
+  if (!t) { if (e.target === $('#drawer')) $('#drawer').close(); return; } // a click beside the open order closes it
+  const d = t.dataset;
+  if (d.stage) setStage(d.id, d.stage);
+  else if (d.open) openOrder(d.open);
+  else if ('close' in d) $('#drawer').close();
+  else if (d.f || d.gofilter) { filter = d.f || d.gofilter; $('#q').value = ''; render(); }
+  else if (d.day) { day = d.day; render(); }
+  else if (d.range) { range = +d.range; render(); }
+  else if (d.goday) day = d.goday;
+  else if (d.gorange) range = +d.gorange;
+  else if (d.printday) printDay(d.printday);
+  else if (d.printorder) printOrder(byId(d.printorder));
+  else if ('more' in d) { allAtt = !allAtt; render(); }
+  else if ('signout' in d) signOut(auth);
+});
+$('#q').addEventListener('input', render);
+$('#drawer').addEventListener('close', () => { openId = null; render(); });
+
+/* chart tooltip, for mouse, touch and keyboard */
+const tip = $('#tip');
+const showTip = c => {
+  tip.textContent = ''; tip.append(Object.assign(document.createElement('b'), { textContent: c.dataset.tipv }), c.dataset.tipl); tip.hidden = false;
+  const r = c.querySelector('i').getBoundingClientRect(), w = tip.offsetWidth;
+  tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + 'px';
+  tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + 'px';
+};
+for (const [on, off] of [['pointerover', 'pointerout'], ['focusin', 'focusout']]) {
+  document.addEventListener(on, e => { const c = e.target.closest?.('.col'); if (c) showTip(c); });
+  document.addEventListener(off, e => { if (e.target.closest?.('.col')) tip.hidden = true; });
+}
+
+/* ---------- sign in and live orders ---------- */
+const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
 const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: 'select_account' });
 $('#signIn').disabled = false;
-$('#signIn').onclick = () => signInWithPopup(auth, provider).catch(e => { $('#gateMsg').textContent = 'Sign in did not finish: ' + e.code; });
-$('#signOut').onclick = () => signOut(auth);
-
-let orders = [], filter = 'open', unsub = null, seen = null;
-const FILTERS = [['open', 'To do', o => !['delivered', 'cancelled'].includes(o.stage) && !(o.pay === 'card' && o.status !== 'paid')],
-  ...STAGES.map(([k, l]) => [k, l, o => (o.stage || 'new') === k]),
-  ['unpaid', 'Card not paid', o => o.pay === 'card' && o.status !== 'paid'], ['all', 'All', () => true]];
-
-function render() {
-  $('#filters').innerHTML = FILTERS.map(([k, l, f]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === filter}">${l}<b>${orders.filter(f).length}</b></button>`).join('')
-    + `<span class="stats">${orders.length} orders · ${lkr(orders.filter(o => o.pay !== 'card' || o.status === 'paid').filter(o => o.stage !== 'cancelled').reduce((s, o) => s + o.total, 0))} in orders</span>`;
-  const f = FILTERS.find(x => x[0] === filter)[2];
-  const list = orders.filter(f);
-  $('#list').innerHTML = list.length ? list.map(o => `
-  <article class="order${seen && !seen.has(o.id) ? ' fresh' : ''}">
-    <div class="head"><span class="oid">${esc(o.id)}</span><span class="when">${esc(when(o.createdAt))}</span>${payBadge(o)}<span class="total">${lkr(o.total)}</span></div>
-    <dl>
-      <dt>Deliver</dt><dd><b>${esc(dayName(o.date))}</b>, ${esc(o.time)} · ${esc(o.area)}${o.fee ? ` (${lkr(o.fee)})` : ''}</dd>
-      <dt>For</dt><dd>${esc(o.to || '-')}</dd>
-      <dt>Address</dt><dd>${esc(o.addr || (o.district === 'Collect' ? 'Collecting from us' : '-'))}</dd>
-      <dt>From</dt><dd>${esc(o.from || '-')}${o.phone ? ` · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>` : ''}${o.email ? ` · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ''}</dd>
-      ${o.card ? `<dt>Card</dt><dd class="card">“${esc(o.card)}”</dd>` : ''}
-      <dt>Flowers</dt><dd><ul class="items">${(o.lines || []).map(l => `<li>${esc(l.q)} × ${esc(l.name)} <span class="when">${lkr(l.total)}</span></li>`).join('')}</ul></dd>
-      ${o.payment && o.payment.paymentId ? `<dt>PayHere</dt><dd class="when">Payment ${esc(o.payment.paymentId)} · ${esc(o.payment.method)} ${esc(o.payment.card || '')}</dd>` : ''}
-    </dl>
-    <div class="side">
-      <label for="st-${esc(o.id)}">Stage</label>
-      <select id="st-${esc(o.id)}" data-id="${esc(o.id)}">${STAGES.map(([k, l]) => `<option value="${k}"${(o.stage || 'new') === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      ${o.stageBy ? `<span class="note">${esc(stageName(o.stage))} by ${esc(o.stageBy)}, ${esc(when(o.stageAt))}</span>` : ''}
-      ${o.phone ? `<a class="btn line" target="_blank" rel="noopener" href="https://wa.me/${waNumber(o.phone)}?text=${encodeURIComponent(`Ayubowan ${o.from || ''}! This is The Bloom Bar about your order ${o.id}.`)}">WhatsApp customer</a>` : ''}
-    </div>
-  </article>`).join('') : `<p class="empty">Nothing here right now.</p>`;
-}
-
-$('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
-$('#list').addEventListener('change', async e => {
-  const s = e.target.closest('select[data-id]'); if (!s) return;
-  s.disabled = true;
-  try { await updateDoc(doc(db, 'orders', s.dataset.id), { stage: s.value, stageAt: new Date().toISOString(), stageBy: auth.currentUser.email }); }
-  catch (err) { showErr('Could not save that change: ' + err.code); render(); }
+$('#signIn').onclick = () => signInWithPopup(auth, provider).catch(e => {
+  gateMsg.textContent = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code) ? 'The Google window closed before you finished. Try again.'
+    : e.code === 'auth/popup-blocked' ? 'Your browser blocked the Google window. Allow pop-ups for this page and try again.' : 'Sign in did not finish: ' + e.code;
 });
-const showErr = m => { $('#err').hidden = false; $('#err').textContent = m; };
-
 onAuthStateChanged(auth, user => {
   if (unsub) { unsub(); unsub = null; }
-  $('#who').hidden = !user; $('#app').hidden = !user; $('#gate').hidden = !!user;
-  if (!user) { orders = []; seen = null; $('#gateMsg').textContent = 'Sign in with your Google account to see the orders.'; return; }
-  $('#whoEmail').textContent = user.email; $('#err').hidden = true;
-  unsub = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(300)), snap => {
+  ready = false; orders = []; seen = null; fresh.clear();
+  if ($('#drawer').open) $('#drawer').close();
+  // Signing out also clears every customer detail from the page.
+  ['[data-view=today]', '[data-view=deliveries]', '[data-view=sales]', '#chips', '#list', '#drawer'].forEach(s => draw($(s), ''));
+  $('#print').innerHTML = ''; $('#q').value = '';
+  $('#app').hidden = !user; $('#gate').hidden = !!user; $('#loading').hidden = false; $('#views').hidden = true;
+  if (!user) { document.title = 'Dashboard · The Bloom Bar'; gateMsg.textContent = 'Sign in with your Google account to see the orders.'; return; }
+  $('#whoEmail').textContent = user.email;
+  unsub = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(MAX)), snap => {
     orders = snap.docs.map(d => d.data());
-    render();
-    seen = new Set(orders.map(o => o.id)); // later arrivals get a gold outline
+    if (seen) {
+      const added = orders.filter(o => !seen.has(o.id)); added.forEach(o => fresh.add(o.id));
+      if (added.length) toast(added.length > 1 ? `${added.length} new orders` : `New order from ${added[0].from || 'a customer'}`);
+    }
+    seen = new Set(orders.map(o => o.id));
+    ready = true; $('#loading').hidden = true; $('#views').hidden = false; render();
   }, err => {
-    $('#app').hidden = true; $('#gate').hidden = false;
-    $('#gateMsg').textContent = err.code === 'permission-denied'
-      ? `${user.email} is not on the admin list. Ask the owner to add it in Firebase (Firestore > admins).`
+    ready = false; $('#app').hidden = true; $('#gate').hidden = false;
+    gateMsg.textContent = err.code === 'permission-denied'
+      ? `${user.email} is not on the admin list. Ask the owner to add it in Firebase (Firestore > admins), or sign in with another account.`
       : 'Could not load orders: ' + err.code;
   });
 });
