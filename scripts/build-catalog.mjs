@@ -1,18 +1,23 @@
-// Copies the price list out of index.html (the "Edit these to update the site" block)
-// into netlify/lib/catalog.generated.mjs, so the server prices orders from the same
-// numbers the page shows. Runs on every Netlify build and before the tests.
-import { readFileSync, writeFileSync } from 'node:fs';
+// Build step (Vercel runs "npm run build"):
+//  1. Copies the price list out of index.html (the "Edit these to update the site" block)
+//     into server/catalog.generated.mjs, so the server prices orders from the same numbers
+//     the page shows.
+//  2. Copies the public files (pages + assets) into public/, the folder the host serves.
+// "node scripts/build-catalog.mjs --check" only checks that the price file is up to date.
+import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, cpSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const START = '/* ===== Edit these to update the site ===== */';
 const END = '/* ===== helpers ===== */';
+const CATALOG_FILE = root + 'server/catalog.generated.mjs';
+const PUBLIC_FILES = ['index.html', 'thank-you.html', 'assets'];
 
 export function parseCatalog(html) {
   const a = html.indexOf(START), b = html.indexOf(END, a);
   if (a < 0 || b < 0) throw new Error('Could not find the price list block in index.html');
   const block = html.slice(a + START.length, b);
-  // The block is plain constants from our own index.html; run it to read the values.
+  // The block is plain constants from our own index.html (never user input); run it to read the values.
   const read = new Function(`${block}\nreturn {ROSE, WRAPFEE, AREAS, PRODUCTS, STEMS, TOUCHES, MAX_STEMS};`);
   const c = read();
   return {
@@ -25,9 +30,22 @@ export function parseCatalog(html) {
   };
 }
 
+export const catalogSource = html =>
+  '// Generated from index.html by scripts/build-catalog.mjs ("npm run build"). Do not edit by hand.\nexport default ' +
+  JSON.stringify(parseCatalog(html), null, 2) + ';\n';
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const catalog = parseCatalog(readFileSync(root + 'index.html', 'utf8'));
-  writeFileSync(root + 'netlify/lib/catalog.generated.mjs',
-    '// Generated from index.html by scripts/build-catalog.mjs. Do not edit.\nexport default ' + JSON.stringify(catalog, null, 2) + ';\n');
-  console.log(`Price list: ${catalog.products.length} bouquets, ${catalog.stems.length} stems, ${catalog.areas.length} areas`);
+  const src = catalogSource(readFileSync(root + 'index.html', 'utf8'));
+  if (process.argv.includes('--check')) {
+    const current = existsSync(CATALOG_FILE) ? readFileSync(CATALOG_FILE, 'utf8') : '';
+    if (current.replace(/\r\n/g, '\n') !== src) { console.error('server/catalog.generated.mjs is out of date: run "npm run build" and commit it.'); process.exit(1); }
+    console.log('Price list file is up to date.');
+  } else {
+    writeFileSync(CATALOG_FILE, src);
+    rmSync(root + 'public', { recursive: true, force: true });
+    mkdirSync(root + 'public');
+    for (const f of PUBLIC_FILES) cpSync(root + f, root + 'public/' + f, { recursive: true });
+    const c = parseCatalog(readFileSync(root + 'index.html', 'utf8'));
+    console.log(`Price list: ${c.products.length} bouquets, ${c.stems.length} stems, ${c.areas.length} areas. Site copied to public/.`);
+  }
 }
