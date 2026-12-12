@@ -2,7 +2,7 @@
 // Usage: node scripts/dev-server.mjs   (reads .env if present, port 8888)
 // PayHere cannot reach localhost, so notify_url only works on the deployed site or through a tunnel.
 import { createServer } from 'node:http';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCatalog } from './build-catalog.mjs';
@@ -43,6 +43,10 @@ createServer(async (req, res) => {
   const file = normalize(join(root, url.pathname === '/' ? 'index.html' : url.pathname.endsWith('/') ? decodeURIComponent(url.pathname) + 'index.html' : decodeURIComponent(url.pathname)));
   const blocked = /[\\/](server|api|scripts|tests|node_modules|public)[\\/]|[\\/]\.env/.test(file.slice(root.length - 1));
   if (!file.startsWith(normalize(root)) || blocked || !existsSync(file)) { res.writeHead(404); res.end('Not found'); return; }
+  if (statSync(file).isDirectory()) { // /admin -> /admin/, as Cloudflare does
+    if (url.pathname.endsWith('/') || !existsSync(join(file, 'index.html'))) { res.writeHead(404); res.end('Not found'); return; }
+    res.writeHead(302, { location: '/' + url.pathname.replace(/^\/+/, '') + '/' }); res.end(); return;
+  }
   let out = readFileSync(file);
   if (MOCK && file.endsWith(normalize('admin/index.html'))) out = String(out).replaceAll('https://www.gstatic.com/firebasejs/${V}/', '/__mock/');
   res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(out);
