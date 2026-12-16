@@ -221,5 +221,5 @@ test('the draft menu from the brief is loaded (no sample bouquets)', () => {
   assert.equal(price('one-rose'), 750); assert.equal(price('forever-yours'), 6500); assert.equal(price('tiny-hooray'), 1500);
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(!/Sample bouquets|prices are samples|fees are samples/.test(html), 'no "sample" wording left on the shop');
-  for (const page of ['privacy.html', 'refunds.html', 'terms.html']) assert.ok(html.includes(`href="${page}"`), page + ' is linked');
+  for (const page of ['privacy', 'refunds', 'terms', 'delivery']) assert.ok(html.includes(`href="/${page}"`), page + ' is linked');
 });

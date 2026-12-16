@@ -7,6 +7,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCatalog, withPhotos } from './build-catalog.mjs';
 import { fillHeaders, headersFor } from './headers.mjs';
+import { fillAreas } from './seo.mjs';
 import { memoryStore, firestoreStore } from '../server/store.mjs';
 import { createOrder, payhereNotify, orderStatus, firebaseConfig, menu } from '../server/handlers.mjs';
 import { MOCK_CONFIG, MOCK_MODULES } from './admin-mock.mjs';
@@ -50,7 +51,8 @@ createServer(async (req, res) => {
     res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer()));
     console.log(req.method, url.pathname, r.status); return;
   }
-  const file = normalize(join(root, url.pathname === '/' ? 'index.html' : url.pathname.endsWith('/') ? decodeURIComponent(url.pathname) + 'index.html' : decodeURIComponent(url.pathname)));
+  let file = normalize(join(root, url.pathname === '/' ? 'index.html' : url.pathname.endsWith('/') ? decodeURIComponent(url.pathname) + 'index.html' : decodeURIComponent(url.pathname)));
+  if (!existsSync(file) && !extname(file) && existsSync(file + '.html')) file += '.html'; // /privacy -> privacy.html, as Cloudflare does
   const blocked = /[\\/](server|api|scripts|tests|node_modules|public)[\\/]|[\\/]\./.test(file.slice(root.length - 1));
   if (!file.startsWith(normalize(root)) || blocked || !existsSync(file)) { res.writeHead(404); res.end('Not found'); return; }
   if (statSync(file).isDirectory()) { // /admin -> /admin/, as Cloudflare does
@@ -59,6 +61,7 @@ createServer(async (req, res) => {
   }
   let out = readFileSync(file);
   if (file === normalize(root + 'index.html')) out = withPhotos(String(out));
+  if (file === normalize(root + 'delivery.html')) out = fillAreas(String(out), readFileSync(root + 'index.html', 'utf8'));
   if (MOCK && file.endsWith(normalize('admin/index.html'))) out = String(out).replaceAll('https://www.gstatic.com/firebasejs/${V}/', '/__mock/');
   // The same security headers as on Cloudflare, so a blocked script shows up here first.
   const page = file.endsWith('.html') ? [String(out)] : [];

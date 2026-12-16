@@ -3,13 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { prerender } from '../scripts/seo.mjs';
+import { prerender, fillAreas } from '../scripts/seo.mjs';
 import { parseCatalog } from '../scripts/build-catalog.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = f => readFileSync(root + f, 'utf8');
 const SITE = 'https://thebloombar.lk';
-const PAGES = { '/': 'index.html', '/privacy': 'privacy.html', '/refunds': 'refunds.html', '/terms': 'terms.html' };
+const PAGES = { '/': 'index.html', '/delivery': 'delivery.html', '/privacy': 'privacy.html', '/refunds': 'refunds.html', '/terms': 'terms.html' };
 
 test('the sitemap lists every public page, and each page names the same address', () => {
   const locs = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
@@ -25,7 +25,7 @@ test('the sitemap lists every public page, and each page names the same address'
     titles.add(html.match(/<title>(.*?)<\/title>/)[1]);
     for (const [, f] of html.matchAll(/(?:content="https:\/\/thebloombar\.lk|href=")(\/(?:assets\/|favicon)[^"]+)"/g)) assert.ok(existsSync(root + f.slice(1)), f);
   }
-  assert.equal(titles.size, 4);
+  assert.equal(titles.size, Object.keys(PAGES).length);
 });
 
 test('private and one-off pages stay out of Google', () => {
@@ -46,4 +46,21 @@ test('the built page has the heading, every bouquet and the questions', () => {
   assert.equal(body.match(/<h1>/g).length, 1);
   for (const p of parseCatalog(html).products) { assert.ok(body.includes(`<h3>${p.name}</h3>`), p.name); }
   assert.ok(body.includes('Where do you deliver?'));
+});
+
+test('the delivery page lists every area and fee from the order form', () => {
+  const html = read('index.html'), page = fillAreas(read('delivery.html'), html);
+  const areas = parseCatalog(html).areas.filter(a => a.district !== 'Collect');
+  assert.ok(areas.length > 5);
+  for (const a of areas) assert.match(page, new RegExp(`<td>${a.name.replace(/[()]/g, '\\$&')}</td><td>LKR ${a.fee.toLocaleString('en-US')}</td>`), a.name);
+  for (const d of new Set(areas.map(a => a.district))) assert.ok(page.includes(`<h2>${d[0].toUpperCase() + d.slice(1)}</h2>`), d);
+  assert.ok(!page.includes('Collect from us'));
+});
+
+test('links between our pages use the clean addresses, so Google sees no redirects', () => {
+  for (const f of [...Object.values(PAGES), '404.html', 'thank-you.html']) {
+    assert.doesNotMatch(read(f), /href="\/?(privacy|refunds|terms|delivery)\.html/, f);
+    if (f !== 'index.html') assert.ok(!read(f).includes('href="privacy.html"'), f);
+  }
+  for (const f of Object.values(PAGES)) assert.ok(read(f).includes('href="/delivery"'), f + ' links to the delivery page');
 });

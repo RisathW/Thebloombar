@@ -17,6 +17,16 @@ const fill = (html, empty, content) => {
   return html.replace(empty, () => empty.replace('></div>', () => `>${content}</div>`));
 };
 
+// The delivery page lists the same areas and fees as the order form (AREAS in index.html), one table per district.
+export function fillAreas(page, html) {
+  const areas = readConst(html, 'AREAS').filter(([, , district]) => district !== 'Collect');
+  const districts = [...new Set(areas.map(a => a[2]))];
+  const lkr = n => 'LKR ' + n.toLocaleString('en-US');
+  return fill(page, '<div id="areas"></div>', districts.map(d =>
+    `<h2>${esc(d[0].toUpperCase() + d.slice(1))}</h2><table><thead><tr><th scope="col">Area</th><th scope="col">Delivery fee</th></tr></thead><tbody>` +
+    areas.filter(a => a[2] === d).map(([name, fee]) => `<tr><td>${esc(name)}</td><td>${lkr(fee)}</td></tr>`).join('') + '</tbody></table>').join(''));
+}
+
 export function prerender(html) {
   const [hero] = readConst(html, 'SLIDES');
   const products = readConst(html, 'PRODUCTS');

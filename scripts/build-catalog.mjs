@@ -8,13 +8,13 @@
 import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, cpSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fillHeaders, securityTxt } from './headers.mjs';
-import { prerender } from './seo.mjs';
+import { prerender, fillAreas } from './seo.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const START = '/* ===== Edit these to update the site ===== */';
 const END = '/* ===== helpers ===== */';
 const CATALOG_FILE = root + 'server/catalog.generated.mjs', MENU_FILE = root + 'admin/menu.generated.js';
-const PUBLIC_FILES = ['index.html', 'thank-you.html', 'privacy.html', 'refunds.html', 'terms.html', '404.html', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'assets', 'admin', '_headers'];
+const PUBLIC_FILES = ['index.html', 'delivery.html', 'thank-you.html', 'privacy.html', 'refunds.html', 'terms.html', '404.html', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'assets', 'admin', '_headers'];
 
 // The block is plain constants from our own index.html (never user input); run it to read the values.
 function readBlock(html) {
@@ -75,6 +75,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     mkdirSync(root + 'public');
     for (const f of PUBLIC_FILES) cpSync(root + f, root + 'public/' + f, { recursive: true });
     writeFileSync(root + 'public/index.html', withPhotos(prerender(html)));
+    writeFileSync(root + 'public/delivery.html', fillAreas(readFileSync(root + 'delivery.html', 'utf8'), html));
     const page = f => readFileSync(root + 'public/' + f, 'utf8');
     writeFileSync(root + 'public/_headers', fillHeaders(page('_headers'), { site: PUBLIC_FILES.filter(f => f.endsWith('.html')).map(page), admin: [page('admin/index.html')] }));
     mkdirSync(root + 'public/.well-known');
