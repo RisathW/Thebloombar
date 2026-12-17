@@ -3,12 +3,14 @@
 //     into server/catalog.generated.mjs, so the server prices orders from the same numbers
 //     the page shows, and the recipes into admin/menu.generated.js for the dashboard.
 //  2. Copies the public files (pages + assets) into public/, the folder the host serves,
-//     and writes the shop's text into the home page for search engines (scripts/seo.mjs).
+//     and writes the shop's text into the home page for search engines (scripts/seo.mjs)
+//     and a summary for AI assistants, llms.txt (scripts/llms.mjs).
 // "node scripts/build-catalog.mjs --check" only checks that the price file is up to date.
 import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, cpSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fillHeaders, securityTxt } from './headers.mjs';
 import { prerender, fillAreas } from './seo.mjs';
+import { llmsTxt } from './llms.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const START = '/* ===== Edit these to update the site ===== */';
@@ -17,11 +19,11 @@ const CATALOG_FILE = root + 'server/catalog.generated.mjs', MENU_FILE = root + '
 const PUBLIC_FILES = ['index.html', 'delivery.html', 'thank-you.html', 'privacy.html', 'refunds.html', 'terms.html', '404.html', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'assets', 'admin', '_headers'];
 
 // The block is plain constants from our own index.html (never user input); run it to read the values.
-function readBlock(html) {
+export function readBlock(html) {
   const a = html.indexOf(START), b = html.indexOf(END, a);
   if (a < 0 || b < 0) throw new Error('Could not find the price list block in index.html');
   const block = html.slice(a + START.length, b);
-  return new Function(`${block}\nreturn {ROSE, WRAPFEE, AREAS, FEELINGS, FLOWERS, GROUPS, PRODUCTS, STEMS, TOUCHES, MAX_STEMS};`)();
+  return new Function(`${block}\nreturn {ROSE, WRAPFEE, AREAS, FEELINGS, FLOWERS, GROUPS, PRODUCTS, STEMS, TOUCHES, MAX_STEMS, CONTACT, SERVICES, WRAPS, FAQ};`)();
 }
 export function parseCatalog(html) {
   const c = readBlock(html);
@@ -76,6 +78,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     for (const f of PUBLIC_FILES) cpSync(root + f, root + 'public/' + f, { recursive: true });
     writeFileSync(root + 'public/index.html', withPhotos(prerender(html)));
     writeFileSync(root + 'public/delivery.html', fillAreas(readFileSync(root + 'delivery.html', 'utf8'), html));
+    writeFileSync(root + 'public/llms.txt', llmsTxt(html, readBlock(html)));
     const page = f => readFileSync(root + 'public/' + f, 'utf8');
     writeFileSync(root + 'public/_headers', fillHeaders(page('_headers'), { site: PUBLIC_FILES.filter(f => f.endsWith('.html')).map(page), admin: [page('admin/index.html')] }));
     mkdirSync(root + 'public/.well-known');

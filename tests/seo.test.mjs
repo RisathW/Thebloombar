@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { prerender, fillAreas } from '../scripts/seo.mjs';
-import { parseCatalog } from '../scripts/build-catalog.mjs';
+import { parseCatalog, readBlock } from '../scripts/build-catalog.mjs';
+import { llmsTxt } from '../scripts/llms.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = f => readFileSync(root + f, 'utf8');
@@ -63,4 +64,16 @@ test('links between our pages use the clean addresses, so Google sees no redirec
     if (f !== 'index.html') assert.ok(!read(f).includes('href="privacy.html"'), f);
   }
   for (const f of Object.values(PAGES)) assert.ok(read(f).includes('href="/delivery"'), f + ' links to the delivery page');
+});
+
+test('llms.txt covers the whole shop, says what the pages say, and leaves bouquet prices out', () => {
+  const html = read('index.html'), block = readBlock(html), txt = llmsTxt(html, block);
+  assert.match(txt, /^# The Bloom Bar\n\n> /);
+  for (const path of Object.keys(PAGES)) assert.ok(txt.includes(`](${SITE}${path})`), path);
+  for (const p of block.PRODUCTS) assert.ok(txt.includes(`- **${p.name}**: ${p.d}. Contains: `), p.name);
+  for (const [name, fee, district] of block.AREAS) if (district !== 'Collect') assert.ok(txt.includes(`- ${name}: LKR ${fee.toLocaleString('en-US')}\n`), name);
+  for (const [q] of block.FAQ) assert.ok(txt.includes(`### ${q}\n`), q);
+  assert.ok(txt.includes(block.CONTACT.phone) && txt.includes(block.CONTACT.email));
+  assert.doesNotMatch(txt, /undefined|NaN|\[object|&amp;|<\/?[a-z]/);
+  assert.doesNotMatch(txt.split('## Bouquets')[1].split('## Make your own')[0], /LKR/);
 });
